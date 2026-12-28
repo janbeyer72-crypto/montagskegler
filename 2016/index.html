@@ -2,7 +2,7 @@
 
 const K=['Neunen','Ecken','Volle','Räumer','Gesamt','Bestimmer','6-Tage','Pin Ergebnis','Pin','Preis'];
 const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const COLS=HEAD.slice(1);const $=id=>document.getElementById(id);let selected=new Set(),metric='Ø Gesamt',descending=true,profil=NAMES[0];
+const COLS=HEAD.slice(1);const $=id=>document.getElementById(id);let selected=new Set(),metric='Neunen',descending=true,profil=NAMES[0];
 const fmt=(v,k='')=>v==null||!Number.isFinite(v)?'–':new Intl.NumberFormat('de-DE',{maximumFractionDigits:k.includes('Ø')?2:2}).format(v);
 function dates(){let m=$('month').value,d=$('day').value;return DAYS.filter(e=>(m==='all'||Number(e.date.slice(5,7))===Number(m))&&(d==='all'||e.date===d))}
 function values(name){return dates().map(e=>e.players[name]).filter(Boolean)}
