@@ -9,7 +9,7 @@ const K=['Neunen','Ecken','Volle','Räumer','Gesamt','Bestimmer','6-Tage','Pin E
 const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const COLS=HEAD.slice(1).map(k=>({k,kind:/Preis/.test(k)?'eur':/^Ø (Neunen|Ecken|Preis)/.test(k)?'d2':/^Ø |^Preise Max|^Preise Min/.test(k)?'d1':'auto'}));
 const NF={int:new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),d1:new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),d2:new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}),eur:new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'})};
-const $=id=>document.getElementById(id);let selected=new Set(),metric='Ø Gesamt',descending=true,profil=NAMES[0];
+const $=id=>document.getElementById(id);let selected=new Set(),metric='Neunen',descending=true,profil=NAMES[0];
 function fmt(v,k){if(v==null||!Number.isFinite(v))return '–';let c=COLS.find(c=>c.k===k),kind=c.kind==='auto'?(Number.isInteger(v)?'int':'d1'):c.kind;return NF[kind].format(v)}
 function dates(){let m=$('month').value,d=$('day').value;return DAYS.filter(e=>(m==='all'||Number(e.date.slice(5,7))===Number(m))&&(d==='all'||e.date===d))}
 function values(name){return dates().map(e=>e.players[name]).filter(Boolean)}
