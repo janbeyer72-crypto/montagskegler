@@ -4,6 +4,11 @@ on:
     - cron: '30 22 * * 1'
       timezone: 'Europe/Berlin'
   workflow_dispatch:
+    inputs:
+      test_future:
+        description: "Testdaten mit zukünftigem Datum erlauben (nur manuell)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -19,6 +24,7 @@ jobs:
         env:
           DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
           DROPBOX_REKORDE_URL: ${{ secrets.DROPBOX_REKORDE_URL }}
+          ALLOW_FUTURE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test_future && 'true' || 'false' }}
         run: python scripts/dropbox_update_2027.py
       - name: Beide Seiten aktualisieren
         run: |
