@@ -110,6 +110,85 @@ def update_recap(path,days):
  if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
  print('Rückblick: letzter Spieltag:',combined[-1]['date'],'2027-Spieltage:',len(current))
 
+def calculate_awards(days):
+ names=['Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten']
+ awards=[];unique=set()
+ def award(name,year,key,detail):
+  k=(name,year,key)
+  if k not in unique:unique.add(k);awards.append({'name':name,'year':year,'key':key,'detail':detail})
+ annual={};prev={}
+ for y in range(2014,2028):
+  yd=[d for d in days if d['date'].startswith(str(y))]
+  if not yd:continue
+  st={n:{'days':0,'neun':0,'ecken':0,'total':0,'six':[],'best':None} for n in names}
+  for d in yd:
+   for n,v in d['players'].items():
+    x=st[n];x['days']+=1;x['neun']+=v['neun'] or 0;x['ecken']+=v['ecken'] or 0;x['total']+=v['gesamt'];
+    if v['six'] is not None:x['six'].append(v['six'])
+    x['best']=max(x['best'] if x['best'] is not None else v['gesamt'],v['gesamt'])
+    if (v['neun'] or 0)>=4:award(n,y,'praezision',str(v['neun'])+' Neunen am '+d['date'])
+  for key,metric in [('neunen','neun'),('ecken','ecken')]:
+   maximum=max(st[n][metric] for n in names if st[n]['days'])
+   for n in names:
+    if st[n]['days'] and st[n][metric]==maximum:award(n,y,key,str(maximum)+' '+key)
+  eligible=[n for n in names if st[n]['days']>=15]
+  if eligible:
+   high=max(st[n]['total']/st[n]['days'] for n in eligible)
+   for n in eligible:
+    avg=st[n]['total']/st[n]['days']
+    if abs(avg-high)<1e-8:award(n,y,'meister',f'Durchschnitt {avg:.1f} bei {st[n]["days"]} Spieltagen')
+    if n in prev and prev[n]['days']>=15 and avg-prev[n]['avg']>=3:award(n,y,'aufsteiger',f'Ø +{avg-prev[n]["avg"]:.1f} zum Vorjahr')
+  six={n:max(st[n]['six']) for n in names if st[n]['six']}
+  if six:
+   high=max(six.values())
+   for n,v in six.items():
+    if v==high:award(n,y,'six',str(v)+' Punkte')
+  for n in names:
+   if st[n]['days']>=30:award(n,y,'dauer',str(st[n]['days'])+' Spieltage')
+  prev={n:{'days':st[n]['days'],'avg':st[n]['total']/st[n]['days']} for n in names if st[n]['days']}
+ # consecutive club evenings: collect all dates of the longest streak per player/year/type
+ for metric,key in [('gesamt','serie'),('raeumer','raeumer')]:
+  streak={n:[] for n in names}
+  best_series={}
+  for d in days:
+   values={n:v[metric] for n,v in d['players'].items() if v[metric] is not None}
+   winners={n for n,v in values.items() if v==max(values.values())} if values else set()
+   for n in names:
+    streak[n]=(streak[n]+[d['date']]) if n in winners else []
+    if len(streak[n])>=2:
+     year=int(d['date'][:4]);k=(n,year,key)
+     if len(streak[n])>len(best_series.get(k,[])):best_series[k]=streak[n].copy()
+  for (n,year,k),dates in best_series.items():
+   title='Bestimmer' if k=='serie' else 'Räumer-Tagesbestwert'
+   detail=str(len(dates))+' Abende in Folge ('+title+'): '+', '.join(dates)
+   award(n,year,k,detail)
+ # legend five distinct categories, granted in first year reaching threshold
+ for n in names:
+  seen=set()
+  for y in range(2014,2028):
+   seen.update(a['key'] for a in awards if a['name']==n and a['year']==y)
+   if len(seen)>=5:award(n,y,'legende','Mindestens fünf verschiedene Auszeichnungsarten');break
+ return awards
+
+def update_awards(path,days):
+ old=path.read_text(encoding='utf-8')
+ match=re.search(r'(const AWARD_DAYS=)(\[.*?\])(;const AWARDS=)(\[.*?\])(,NAMES=)',old,flags=re.S)
+ if not match:raise ValueError('Auszeichnungs-Datenblöcke fehlen: '+str(path))
+ historical=[d for d in json.loads(match.group(2)) if not d['date'].startswith('2027-')]
+ current=[]
+ for day in days:
+  players={}
+  for name,v in day['players'].items():
+   if not isinstance(v[4],(int,float)) or isinstance(v[4],bool):continue
+   def num(i):return v[i] if isinstance(v[i],(int,float)) and not isinstance(v[i],bool) else None
+   players[name]={'neun':num(0),'ecken':num(1),'raeumer':num(3),'gesamt':num(4),'six':num(6)}
+  if players:current.append({'date':day['date'],'players':players})
+ all_days=sorted(historical+current,key=lambda d:d['date'])
+ awards=calculate_awards(all_days)
+ new=old[:match.start(2)]+json.dumps(all_days,ensure_ascii=False,separators=(',',':'))+old[match.end(2):match.start(4)]+json.dumps(awards,ensure_ascii=False,separators=(',',':'))+old[match.end(4):]
+ if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
+ print('Auszeichnungen:',len(awards),'2027-Spieltage:',len(current))
+
 def main():
  a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
  try:
@@ -128,6 +207,9 @@ def main():
   recap_html=Path('rueckblick/index.html')
   if not recap_html.is_file():raise ValueError('Rückblick fehlt: rueckblick/index.html')
   update_recap(recap_html,days)
+  awards_html=Path('auszeichnungen/index.html')
+  if not awards_html.is_file():raise ValueError('Auszeichnungen fehlen: auszeichnungen/index.html')
+  update_awards(awards_html,days)
   print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
  finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
 if __name__=='__main__':main()
