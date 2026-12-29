@@ -55,17 +55,36 @@ def races(path):
   return result
  finally:w.close()
 
+def update_comparison(path,days):
+ old=path.read_text(encoding='utf-8')
+ pattern=r'(const DATA=)(\[.*?\])(;const \$=)'
+ match=re.search(pattern,old,flags=re.S)
+ if not match:raise ValueError('Vergleichs-Datenblock fehlt: '+str(path))
+ previous=json.loads(match.group(2))
+ historical=[r for r in previous if not str(r[0]).startswith('2027-')]
+ current=[]
+ allowed={'Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten'}
+ for day in days:
+  for name,v in day['players'].items():
+   if name not in allowed:continue
+   if not any(isinstance(v[i],(int,float)) for i in (2,3,4,5,6,7,8)):continue
+   current.append([day['date'],name,v[0],v[1],v[4],v[5],v[6],v[8]])
+ new=old[:match.start(2)]+json.dumps(historical+current,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+old[match.end(2):]
+ if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
+ print('Vergleich: historische Einträge:',len(historical),'2027:',len(current))
+
 def main():
  a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
  try:
   names,days=season(a);record=races(b)
-  season_html=Path('2027/index.html');race_html=Path('6tage/index.html')
+  season_html=Path('2027/index.html');race_html=Path('6tage/index.html');comparison_html=Path('vergleich/index.html')
   # Validate all target blocks before writing anything.
   sh=season_html.read_text();rh=race_html.read_text()
   if 'id="extraDays"' not in sh or 'id="extraNames"' not in sh or 'const DATA=' not in rh:raise ValueError('HTML-Format unerwartet')
   write_block(season_html,r'(<script type="application/json" id="extraDays">)(.*?)(</script>)',days)
   write_block(season_html,r'(<script type="application/json" id="extraNames">)(.*?)(</script>)',names)
   write_block(race_html,r'(const DATA=)(\{.*?\})(;let mode=)',record)
+  update_comparison(comparison_html,days)
   print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
  finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
 if __name__=='__main__':main()
