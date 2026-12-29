@@ -90,6 +90,26 @@ def update_development(path,days):
  if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
  print('Entwicklung: historische Einträge:',len(historical),'2027:',len(current))
 
+def update_recap(path,days):
+ old=path.read_text(encoding='utf-8')
+ match=re.search(r'(const DAYS=)(\[.*?\])(;const \$=)',old,flags=re.S)
+ if not match:raise ValueError('Rückblick-Datenblock fehlt: '+str(path))
+ previous=json.loads(match.group(2))
+ historic=[r for r in previous if not str(r['date']).startswith('2027-')]
+ current=[]
+ for day in days:
+  players=[]
+  for name,v in day['players'].items():
+   if not isinstance(v[4],(int,float)) or isinstance(v[4],bool):continue
+   def num(i):return v[i] if isinstance(v[i],(int,float)) and not isinstance(v[i],bool) else None
+   players.append({'name':name,'neun':num(0),'ecken':num(1),'volle':num(2),'raeumer':num(3),'gesamt':num(4),'bestimmer':num(5),'six':num(6),'pinResult':num(7),'pin':num(8)})
+  if players:current.append({'date':day['date'],'players':players})
+ combined=sorted(historic+current,key=lambda d:d['date'])
+ if not combined:raise ValueError('Keine Spieltage für den Rückblick')
+ new=old[:match.start(2)]+json.dumps(combined,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+old[match.end(2):]
+ if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
+ print('Rückblick: letzter Spieltag:',combined[-1]['date'],'2027-Spieltage:',len(current))
+
 def main():
  a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
  try:
@@ -105,6 +125,9 @@ def main():
   development_html=Path('entwicklung/index.html')
   if not development_html.is_file():raise ValueError('Spielerentwicklung fehlt: entwicklung/index.html')
   update_development(development_html,days)
+  recap_html=Path('rueckblick/index.html')
+  if not recap_html.is_file():raise ValueError('Rückblick fehlt: rueckblick/index.html')
+  update_recap(recap_html,days)
   print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
  finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
 if __name__=='__main__':main()
