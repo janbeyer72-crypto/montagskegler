@@ -22,7 +22,7 @@ const attendance=a[0].length,prices=sum(a[9]);return {
 'Ø Gesamt':avg(a[4]),'Gesamt Max':max(a[4]),'Gesamt Min':min(a[4]),
 'Bestimmer':a[5].length,'6-Tage Max':max(a[6]),'6-Tage Min':min(a[6]),'Ø 6-Tage':avg(a[6]),
 'Ø Pin':avg(a[7]),'Pin Max':max(a[7]),'Pin Min':min(a[7]),
-'Pin':sum(a[8]),'Pin mit Max':max(a[8]),'Pin mit Min':min(a[8]),
+'Pin':a[8].length,'Pin mit Max':max(a[8]),'Pin mit Min':min(a[8]),
 'Preise':prices,'Ø Preis':attendance?prices/attendance:null,'Preise Max':max(a[9]),'Preise Min':min(a[9]),'Anwesend':attendance};}
 function players(){return NAMES.map(name=>({name,v:aggregate(values(name))}))}
 function updateDays(){let old=$('day').value,month=$('month').value;let opts=DAYS.filter(e=>month==='all'||Number(e.date.slice(5,7))===Number(month));let control=$('day');control.replaceChildren(new Option('Alle Spieltage','all'));opts.forEach(e=>control.add(new Option(e.date.split('-').reverse().join('.'),e.date)));control.value=opts.some(e=>e.date===old)?old:'all';draw()}
