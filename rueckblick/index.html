@@ -252,7 +252,7 @@ const shareBtn=document.getElementById('sharePng'),status=document.getElementByI
 function loadCapture(){return new Promise((resolve,reject)=>{if(window.html2canvas)return resolve();const tag=document.createElement('script');tag.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';tag.onload=()=>window.html2canvas?resolve():reject(new Error('Bibliothek fehlt'));tag.onerror=()=>reject(new Error('Bildfunktion konnte nicht geladen werden'));document.head.appendChild(tag);});}
 async function makeImage(){
 await loadCapture();const main=document.getElementById('seitenanfang');
-const canvas=await html2canvas(main,{backgroundColor:'#eef3f8',scale:1.4,scrollX:0,scrollY:0,useCORS:true,logging:false,
+const canvas=await html2canvas(main,{backgroundColor:'#eef3f8',scale:Math.min(1.5,14000/Math.max(main.scrollHeight,1),Math.sqrt(42000000/(1020*Math.max(main.scrollHeight,1)))),scrollX:0,scrollY:0,useCORS:true,logging:false,
 windowWidth:1100,windowHeight:Math.max(document.documentElement.scrollHeight,main.scrollHeight),
 onclone(doc){const el=doc.getElementById('seitenanfang');el.style.width='1020px';el.style.maxWidth='1020px';el.style.margin='0 auto';
 doc.body.style.width='1100px';doc.body.style.maxWidth='none';
@@ -262,17 +262,17 @@ doc.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.minWidth=
 if(!canvas.width||!canvas.height)throw new Error('Bild zu groß');return canvas;
 }
 function pngBlob(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG fehlgeschlagen')),'image/png'));}
-async function imageParts(canvas){const maxHeight=1650;const result=[];for(let y=0;y<canvas.height;y+=maxHeight){const h=Math.min(maxHeight,canvas.height-y);const part=document.createElement('canvas');part.width=canvas.width;part.height=h;part.getContext('2d').drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);result.push(await pngBlob(part));}return result;}
+async function imageParts(canvas){return [await pngBlob(canvas)];}
 function filename(){return 'Montagskegler_'+(document.getElementById('dayPicker')?.value||'Kegelabend')+'.png';}
-function download(blob,index){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename().replace('.png','_'+String(index||1).padStart(2,'0')+'.png');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function download(blob,index){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 
-shareBtn.addEventListener('click',async()=>{shareBtn.disabled=true;status.textContent='Lesbare Teilbilder werden erstellt …';try{
-const parts=await imageParts(await makeImage());const files=parts.map((blob,i)=>new File([blob],filename().replace('.png','_'+String(i+1).padStart(2,'0')+'.png'),{type:'image/png'}));
+shareBtn.addEventListener('click',async()=>{shareBtn.disabled=true;status.textContent='Ein vollständiges Bild wird erstellt …';try{
+const parts=await imageParts(await makeImage());const files=parts.map(blob=>new File([blob],filename(),{type:'image/png'}));
 const data={files,title:'Montagskegler - Letzter Kegelabend',text:'Kegelergebnisse vom '+(document.getElementById('dayPicker')?.selectedOptions[0]?.textContent||'Kegelabend')};
 if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
 try{await navigator.share(data);status.textContent='Teilen abgeschlossen.';}
-catch(e){if(e.name==='AbortError'){status.textContent='Teilen abgebrochen.';}else{files.forEach((f,i)=>download(f,i+1));status.textContent='Teildialog nicht verfügbar. Bilder wurden heruntergeladen.';}}
-}else{files.forEach((f,i)=>download(f,i+1));status.textContent='Teilen nicht unterstützt. Bilder wurden heruntergeladen.';}
-}catch(e){status.textContent='Bild konnte nicht erstellt werden. Bitte PDF verwenden.';console.warn(e);}finally{shareBtn.disabled=false;}
+catch(e){if(e.name==='AbortError'){status.textContent='Teilen abgebrochen.';}else{files.forEach((f,i)=>download(f,i+1));status.textContent='Teilen nicht verfügbar. Das Bild wurde heruntergeladen.';}}
+}else{files.forEach((f,i)=>download(f,i+1));status.textContent='Teilen nicht unterstützt. Das Bild wurde heruntergeladen.';}
+}catch(e){status.textContent='Bild konnte auf diesem Gerät nicht erstellt werden.';console.warn(e);}finally{shareBtn.disabled=false;}
 });
 })();</script></body></html>
