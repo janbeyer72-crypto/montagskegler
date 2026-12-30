@@ -107,7 +107,7 @@ def update_recap(path,days):
     if holder is not None:raise ValueError('Mehrere Pintraeger am '+day['date'])
     holder={'name':name,'value':num(8)}
    if number(v[4]):
-    players.append({'name':name,'neun':num(0),'ecken':num(1),'volle':num(2),'raeumer':num(3),'gesamt':num(4),'bestimmer':num(5),'six':num(6),'pinResult':num(7),'pin':num(8)})
+    players.append({'name':name,'neun':num(0),'ecken':num(1),'volle':num(2),'raeumer':num(3),'gesamt':num(4),'bestimmer':num(5),'six':num(6),'pinResult':num(7),'pin':num(8),'preis':num(9)})
    elif number(v[7]):
     extras.append({'name':name,'pinResult':num(7)})
   if players or extras or holder:
@@ -119,6 +119,18 @@ def update_recap(path,days):
  if not combined:raise ValueError('Keine Spieltage fuer den Rueckblick')
  new=old[:match.start(2)]+json.dumps(combined,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+old[match.end(2):]
  if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
+
+def update_recap_prices(path, days):
+    old=path.read_text(encoding='utf-8')
+    m=re.search(r'(const PRICE_BY_DAY=)(\{.*?\})(;)',old,re.S)
+    if not m:raise ValueError('Preis-Datenblock fehlt im Rueckblick')
+    previous=json.loads(m.group(2))
+    prices={k:v for k,v in previous.items() if not k.startswith('2027-')}
+    for d in days:
+        prices[d['date']]={name:round(float(v[9]),4) for name,v in d['players'].items() if isinstance(v[9],(int,float)) and not isinstance(v[9],bool)}
+    new=old[:m.start(2)]+json.dumps(prices,ensure_ascii=False,separators=(',',':'))+old[m.end(2):]
+    if new!=old:path.write_text(new,encoding='utf-8')
+    print('Preis-Spieltage 2027:',len(days))
 
 def calculate_awards(days):
  names=['Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten']
@@ -201,35 +213,55 @@ def update_awards(path,days):
 
 
 # Spielestatistik: historische JSON-Daten erhalten und nur 2027 ersetzen.
-def update_games(workbook_path, target=Path('spiele/spiele-daten.json')):
-    if not target.is_file():
-        raise ValueError('Spielestatistik fehlt: spiele/spiele-daten.json')
-    old=json.loads(target.read_text(encoding='utf-8'))
-    if not isinstance(old,list):raise ValueError('Ungueltiges Spiele-JSON')
-    historic=[r for r in old if str(r.get('year'))!='2027']
-    allowed={'Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten'}
+def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), recap=Path('rueckblick/index.html')):
+    """Read dated games; reject unknown dates instead of silently shifting them."""
     wb=openpyxl.load_workbook(workbook_path,read_only=True,data_only=True)
     try:
         if 'Spiele' not in wb:raise ValueError('Tabellenblatt Spiele fehlt')
-        rows=wb['Spiele'].iter_rows(values_only=True)
+        ws=wb['Spiele']; rows=ws.iter_rows(values_only=True)
         header=next(rows)
-        current=[]
+        allowed={'Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten'}
+        valid={d['date'] for d in days}
+        grouped={}; flat=[]; bad=[]
         for rownum,row in enumerate(rows,2):
             if not row or not isinstance(row[0],str):continue
             game=row[0].strip()
             if not game or game.lower()=='spiele' or game.isdigit():continue
+            raw=row[11] if len(row)>11 else None
+            if isinstance(raw,datetime):raw=raw.date()
+            if isinstance(raw,date):day=raw.isoformat()
+            elif isinstance(raw,str):
+                try:day=datetime.strptime(raw.strip(),'%d.%m.%Y').date().isoformat() if '.' in raw else date.fromisoformat(raw.strip()).isoformat()
+                except ValueError:day=None
+            else:day=None
+            fees=[]
             for col in range(1,min(11,len(header))):
-                player=str(header[col]).strip() if header[col] is not None else ''
-                if player not in allowed or col>=len(row):continue
-                val=row[col]
-                if isinstance(val,(int,float)) and not isinstance(val,bool) and 0<=val<100:
-                    current.append({'year':'2027','game':game,'player':player,'fee':round(float(val),4),'row':rownum})
+                name=str(header[col]).strip() if header[col] is not None else ''
+                val=row[col] if col<len(row) else None
+                if name in allowed and isinstance(val,(int,float)) and not isinstance(val,bool) and 0<=val<100:
+                    fees.append({'name':name,'fee':round(float(val),4)})
+            if not fees:continue
+            if not day or day not in valid:
+                bad.append((rownum,day,game));continue
+            grouped.setdefault((day,game),[]).extend(fees)
+            for fee in fees:flat.append({'year':'2027','date':day,'game':game,'player':fee['name'],'fee':fee['fee'],'row':rownum})
+        if bad:raise ValueError('Spiele ohne passenden Kegelabend in Statistik 1: '+repr(bad[:15]))
     finally:wb.close()
-    updated=historic+current
-    if updated!=old:
-        target.write_text(json.dumps(updated,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
-        print('Aktualisiert:',target)
-    print('Spielestatistik: historische Eintraege:',len(historic),'2027:',len(current))
+    if not target.is_file():raise ValueError('Spielestatistik fehlt: '+str(target))
+    old=json.loads(target.read_text(encoding='utf-8'))
+    historic=[r for r in old if str(r.get('year'))!='2027']
+    updated=historic+flat
+    if updated!=old:target.write_text(json.dumps(updated,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+    # Update the same embedded block used by the visible game cards.
+    old_html=recap.read_text(encoding='utf-8')
+    m=re.search(r'(const GAME_RESULTS_2026=)(\[.*?\])(;)',old_html,re.S)
+    if not m:raise ValueError('Rückblick-Spielergebnisse-Datenblock fehlt')
+    previous=json.loads(m.group(2))
+    historical=[r for r in previous if not str(r.get('date','')).startswith('2027-')]
+    current=[{'date':d,'game':g,'players':players} for (d,g),players in sorted(grouped.items())]
+    new=old_html[:m.start(2)]+json.dumps(historical+current,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+old_html[m.end(2):]
+    if new!=old_html:recap.write_text(new,encoding='utf-8')
+    print('Spielauswertungen 2027:',len(current),'Einzelpreise:',len(flat))
 
 def main():
  a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
