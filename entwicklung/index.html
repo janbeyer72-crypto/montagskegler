@@ -5,4 +5,43 @@ const NAMES=["Steve", "Adriano", "Jan", "Mike", "Ecki", "Fitze", "Micha", "Trost
 function yearly(player){return years.map(year=>{const rows=DATA.filter(r=>r[1]===player&&r[0].startsWith(String(year)));const nums=i=>rows.map(r=>r[i]).filter(v=>typeof v==='number');const sum=i=>nums(i).reduce((a,b)=>a+b,0);const a=nums(4),s=nums(6);return {year,days:rows.length,neun:sum(2),ecken:sum(3),gesamt:sum(4),avg:a.length?sum(4)/a.length:null,pin:nums(7).length,bestimmer:nums(5).length,six:s.length?Math.max(...s):null}})}
 function svgEl(name,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',name);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e}
 function render(){const player=$('player').value,key=$('metric').value,type=$('type').value;const all=yearly(player),valid=all.filter(x=>x.days>0&&x[key]!=null);$('title').textContent=player+' · '+labels[key];$('columnMetric').textContent=labels[key];$('rows').innerHTML=all.map(r=>'<tr><td>'+r.year+'</td><td>'+(r.days||'–')+'</td><td>'+(r.days&&r[key]!=null?fmt(r[key]):'–')+'</td></tr>').join('');const svg=$('chart');svg.replaceChildren();if(!valid.length){svg.append(svgEl('text',{x:480,y:170,'text-anchor':'middle'},'Keine Ergebnisse vorhanden'));$('bestYear').textContent=$('bestValue').textContent=$('change').textContent='–';return}const best=valid.reduce((a,b)=>b[key]>a[key]?b:a);$('bestYear').textContent=best.year;$('bestValue').textContent=fmt(best[key]);const last=valid.at(-1),prev=valid.at(-2);$('change').textContent=prev?((last[key]-prev[key]>=0?'+':'')+fmt(last[key]-prev[key]))+' ('+prev.year+' → '+last.year+')':'–';const left=58,right=930,top=32,bottom=285,max=Math.max(1,...valid.map(r=>r[key]));const x=year=>left+(year-2014)*(right-left)/13;const y=v=>bottom-v/max*(bottom-top);for(let i=0;i<=4;i++){let val=max*i/4,Y=y(val);svg.append(svgEl('line',{x1:left,x2:right,y1:Y,y2:Y,stroke:'#dce6ef'}),svgEl('text',{x:48,y:Y+4,'text-anchor':'end'},fmt(val)))}years.forEach(yr=>svg.append(svgEl('text',{x:x(yr),y:309,'text-anchor':'middle'},String(yr).slice(2))));if(type==='bar'){valid.forEach(r=>{const X=x(r.year),Y=y(r[key]);svg.append(svgEl('rect',{x:X-19,y:Y,width:38,height:bottom-Y,rx:4,fill:'#1a77ac'}),svgEl('text',{x:X,y:Math.max(18,Y-7),'text-anchor':'middle'},fmt(r[key])))})}else{let previous=null;valid.forEach(r=>{const X=x(r.year),Y=y(r[key]);if(previous&&r.year===previous.year+1)svg.append(svgEl('line',{x1:x(previous.year),y1:y(previous[key]),x2:X,y2:Y,stroke:'#1178ad','stroke-width':3}));svg.append(svgEl('circle',{cx:X,cy:Y,r:5,fill:'#0c598a'}),svgEl('text',{x:X,y:Math.max(17,Y-12),'text-anchor':'middle'},fmt(r[key])));previous=r})}}
-['player','metric','type'].forEach(id=>$(id).addEventListener('change',render));render();</script></body></html>
+['player','metric','type'].forEach(id=>$(id).addEventListener('change',render));render();</script></body><!-- Montagskegler App-Navigation -->
+<nav class="app-navigation">
+  <a href="/montagskegler/app/" class="app-home">
+    🏠 App-Startseite
+  </a>
+</nav>
+
+<style>
+  .app-navigation {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    background: #102a53;
+  }
+
+  .app-home {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #f4c65f;
+    color: #17233a;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+  }
+
+  .app-home:hover,
+  .app-home:focus-visible {
+    background: #ffda82;
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .app-home {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style></html>
