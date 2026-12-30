@@ -288,7 +288,7 @@ const GAME_RESULTS_2026=[{"date":"2021-06-14","game":"Preise","players":[{"name"
   const dates=DAYS.filter(d=>d.date.startsWith(year+'-') && d.date<=selected);
   document.getElementById('yearRankStatus').textContent='Ergebnisstand bis '+new Date(selected+'T12:00:00').toLocaleDateString('de-DE')+' · '+dates.length+' Kegelabende · Spalten anklicken zum Sortieren';
   const names=['Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten'];
-  const rows=names.map(name=>({name,neunen:0,ecken:0,best:null,bestimmer:0,pin:0,preis:0,hasPreis:year==='2026'}));
+  const rows=names.map(name=>({name,neunen:0,ecken:0,best:null,bestimmer:0,pin:0,preis:0,hasPreis:year==='2026'||year==='2027'}));
   const byName=new Map(rows.map(r=>[r.name,r]));
   for(const d of dates){
     for(const p of d.players){
@@ -321,7 +321,7 @@ const GAME_RESULTS_2026=[{"date":"2021-06-14","game":"Preise","players":[{"name"
     if(i===0)return;
     th.addEventListener('click',()=>{dir=col===i?-dir:(i===1?1:-1);col=i;draw();});
   });
-  if(year!=='2026')document.getElementById('yearRankStatus').textContent+=' · Preis-Jahressummen für dieses Jahr nicht hinterlegt';
+  if(year!=='2026'&&year!=='2027')document.getElementById('yearRankStatus').textContent+=' · Preis-Jahressummen für dieses Jahr nicht hinterlegt';
   draw();
 })();
 </script><script id="export-script">(function(){
