@@ -41,4 +41,43 @@ function render(){
 }
 
 METRICS.forEach(m=>$('metric').add(new Option(m[0],m[0])));for(let id of ['metric','year','person','unique'])$(id).addEventListener('change',render);for(let [id,value] of [['tab-top','top'],['tab-person','person']])$(id).onclick=()=>{mode=value;$('tab-top').setAttribute('aria-pressed',String(mode==='top'));$('tab-person').setAttribute('aria-pressed',String(mode==='person'));render()};load();
-</script></body></html>
+</script></body><!-- Montagskegler App-Navigation -->
+<nav class="app-navigation">
+  <a href="/montagskegler/app/" class="app-home">
+    🏠 App-Startseite
+  </a>
+</nav>
+
+<style>
+  .app-navigation {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    background: #102a53;
+  }
+
+  .app-home {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #f4c65f;
+    color: #17233a;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+  }
+
+  .app-home:hover,
+  .app-home:focus-visible {
+    background: #ffda82;
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .app-home {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style></html>
