@@ -91,24 +91,34 @@ def update_development(path,days):
  print('Entwicklung: historische Einträge:',len(historical),'2027:',len(current))
 
 def update_recap(path,days):
+ """Update only 2027; retain all historical pin holders and extra pin best values."""
  old=path.read_text(encoding='utf-8')
  match=re.search(r'(const DAYS=)(\[.*?\])(;const \$=)',old,flags=re.S)
- if not match:raise ValueError('Rückblick-Datenblock fehlt: '+str(path))
+ if not match:raise ValueError('Rueckblick-Datenblock fehlt: '+str(path))
  previous=json.loads(match.group(2))
  historic=[r for r in previous if not str(r['date']).startswith('2027-')]
  current=[]
+ def number(v):return isinstance(v,(int,float)) and not isinstance(v,bool)
  for day in days:
-  players=[]
+  players=[];extras=[];holder=None
   for name,v in day['players'].items():
-   if not isinstance(v[4],(int,float)) or isinstance(v[4],bool):continue
-   def num(i):return v[i] if isinstance(v[i],(int,float)) and not isinstance(v[i],bool) else None
-   players.append({'name':name,'neun':num(0),'ecken':num(1),'volle':num(2),'raeumer':num(3),'gesamt':num(4),'bestimmer':num(5),'six':num(6),'pinResult':num(7),'pin':num(8)})
-  if players:current.append({'date':day['date'],'players':players})
+   def num(i):return v[i] if number(v[i]) else None
+   if number(v[8]):
+    if holder is not None:raise ValueError('Mehrere Pintraeger am '+day['date'])
+    holder={'name':name,'value':num(8)}
+   if number(v[4]):
+    players.append({'name':name,'neun':num(0),'ecken':num(1),'volle':num(2),'raeumer':num(3),'gesamt':num(4),'bestimmer':num(5),'six':num(6),'pinResult':num(7),'pin':num(8)})
+   elif number(v[7]):
+    extras.append({'name':name,'pinResult':num(7)})
+  if players or extras or holder:
+   entry={'date':day['date'],'players':players}
+   if holder:entry['pinHolder']=holder
+   if extras:entry['pinBestExtra']=extras
+   current.append(entry)
  combined=sorted(historic+current,key=lambda d:d['date'])
- if not combined:raise ValueError('Keine Spieltage für den Rückblick')
+ if not combined:raise ValueError('Keine Spieltage fuer den Rueckblick')
  new=old[:match.start(2)]+json.dumps(combined,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+old[match.end(2):]
  if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
- print('Rückblick: letzter Spieltag:',combined[-1]['date'],'2027-Spieltage:',len(current))
 
 def calculate_awards(days):
  names=['Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten']
