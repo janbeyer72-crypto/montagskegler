@@ -337,6 +337,20 @@ doc.querySelectorAll('#rank th:nth-child(2),#rank td:nth-child(2),#yearRankTable
 doc.body.style.width='1100px';doc.body.style.maxWidth='none';
 doc.querySelectorAll('.tablewrap').forEach(t=>{t.style.overflow='visible';t.style.width='100%';});
 doc.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.minWidth='0';});
+// Im geteilten Einzelbild beide Ranglisten vollstaendig und im neuen Design zeigen.
+const shareStyle=doc.createElement('style');
+shareStyle.textContent=`
+#dayRankTable,#yearRankTable{width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:collapse!important;font-size:15px!important}
+#dayRankTable th,#dayRankTable td,#yearRankTable th,#yearRankTable td{padding:8px 4px!important;font-weight:700!important;white-space:normal!important}
+#dayRankTable thead th,#yearRankTable thead th{background:#173b62!important;color:white!important}
+#dayRankTable tbody tr:nth-child(odd) td,#yearRankTable tbody tr:nth-child(odd) td{background:#fff!important}
+#dayRankTable tbody tr:nth-child(even) td,#yearRankTable tbody tr:nth-child(even) td{background:#f4f8fc!important}
+#dayRankTable td,#yearRankTable td{border-bottom:1px solid #e2e9f0!important}
+#dayRankTable th:first-child,#dayRankTable td:first-child,#yearRankTable th:nth-child(2),#yearRankTable td:nth-child(2){text-align:left!important}
+#dayRankTable th:not(:first-child),#dayRankTable td:not(:first-child),#yearRankTable th:not(:nth-child(2)),#yearRankTable td:not(:nth-child(2)){text-align:center!important}
+#dayRankTable th,#dayRankTable td,#yearRankTable th,#yearRankTable td{position:static!important;left:auto!important;box-shadow:none!important}
+`;
+doc.head.appendChild(shareStyle);
 }});
 if(!canvas.width||!canvas.height)throw new Error('Bild zu groß');return canvas;
 }
