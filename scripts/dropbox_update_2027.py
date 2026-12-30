@@ -237,6 +237,7 @@ def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), r
             fees=[]
             for col in range(1,min(11,len(header))):
                 name=str(header[col]).strip() if header[col] is not None else ''
+                if name=='Sven':name='Troster'
                 val=row[col] if col<len(row) else None
                 if name in allowed and isinstance(val,(int,float)) and not isinstance(val,bool) and 0<=val<100:
                     fees.append({'name':name,'fee':round(float(val),4)})
@@ -249,9 +250,13 @@ def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), r
     finally:wb.close()
     if not target.is_file():raise ValueError('Spielestatistik fehlt: '+str(target))
     old=json.loads(target.read_text(encoding='utf-8'))
-    historic=[r for r in old if str(r.get('year'))!='2027']
+    if not isinstance(old,list):raise ValueError('Spielhistorie ist keine Liste')
+    historic=[dict(r,player=('Troster' if r.get('player')=='Sven' else r.get('player'))) for r in old if str(r.get('year'))!='2027']
+    if len(historic)<13165:
+        raise ValueError(f'Historien-Schutz: nur {len(historic)} statt mindestens 13165 Eintraege. Zuerst korrigierte spiele-daten.json hochladen!')
+    # 2027 wird aus der vollstaendigen Excel-Datei neu aufgebaut; korrigierte Zeilen ersetzen alte.
     updated=historic+flat
-    if updated!=old:target.write_text(json.dumps(updated,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+    if len(updated)<len(historic):raise ValueError('Historienverlust verhindert')
     # Update the same embedded block used by the visible game cards.
     old_html=recap.read_text(encoding='utf-8')
     m=re.search(r'(const GAME_RESULTS_2026=)(\[.*?\])(;)',old_html,re.S)
@@ -260,6 +265,8 @@ def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), r
     historical=[r for r in previous if not str(r.get('date','')).startswith('2027-')]
     current=[{'date':d,'game':g,'players':players} for (d,g),players in sorted(grouped.items())]
     new=old_html[:m.start(2)]+json.dumps(historical+current,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+old_html[m.end(2):]
+    # Beide Ausgaben erst nach allen Pruefungen schreiben.
+    if updated!=old:target.write_text(json.dumps(updated,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     if new!=old_html:recap.write_text(new,encoding='utf-8')
     print('Spielauswertungen 2027:',len(current),'Einzelpreise:',len(flat))
 
