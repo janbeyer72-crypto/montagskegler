@@ -1,0 +1,18 @@
+name: Jahresunabhaengiger Import TEST
+on:
+  workflow_dispatch:
+jobs:
+  vorschau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openpyxl==3.1.5
+      - name: Excel-Jahre pruefen und Vorschau erzeugen
+        run: python scripts/montagskegler_update.py --config jahresquellen.json --history spiele/spiele-daten.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jahresvorschau
+          path: vorschau/
