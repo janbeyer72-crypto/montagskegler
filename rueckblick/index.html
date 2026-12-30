@@ -14,4 +14,43 @@ for(const [label,idx,key] of metricDefs){
  }
 }
 $('recordAlarm').innerHTML=alarms.length?alarms.map(a=>'<div class="record"><b>🏆 '+a.kind+': '+a.name+' · '+a.label+'</b><small>Bisher '+fmt(a.old)+' → neu '+fmt(a.now)+' (+'+fmt(a.now-a.old)+')</small></div>').join(''):'<p>Bei diesem Spieltag wurde kein neuer Rekord erkannt.</p>';
-</script></body></html>
+</script></body><!-- Montagskegler App-Navigation -->
+<nav class="app-navigation">
+  <a href="/montagskegler/app/" class="app-home">
+    🏠 App-Startseite
+  </a>
+</nav>
+
+<style>
+  .app-navigation {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    background: #102a53;
+  }
+
+  .app-home {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #f4c65f;
+    color: #17233a;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+  }
+
+  .app-home:hover,
+  .app-home:focus-visible {
+    background: #ffda82;
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .app-home {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style></html>
