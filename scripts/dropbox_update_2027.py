@@ -291,7 +291,7 @@ def main():
   awards_html=Path('auszeichnungen/index.html')
   if not awards_html.is_file():raise ValueError('Auszeichnungen fehlen: auszeichnungen/index.html')
   update_awards(awards_html,days)
-  update_games(a)
+  update_games(a,days)
   print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
  finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
 if __name__=='__main__':main()
