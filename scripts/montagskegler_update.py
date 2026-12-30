@@ -68,7 +68,20 @@ def read_year(workbook, year):
         raise ValueError(f'{year}: Statistik 1 oder Spiele fehlt')
     ws = workbook['Statistik 1']
     header = [c.value for c in ws[1]]
-    starts = [(idx, normalize_name(v)) for idx, v in enumerate(header) if normalize_name(v) in PLAYERS]
+    # Some Excel templates repeat the player name across cells of the same
+    # ten-column statistics block. Treat those cells as ONE player, not duplicates.
+    candidates = [(idx, normalize_name(v)) for idx, v in enumerate(header)
+                  if normalize_name(v) in PLAYERS]
+    starts = []
+    for idx, name in candidates:
+        if starts and idx < starts[-1][0] + len(FIELDS):
+            if name != starts[-1][1]:
+                raise ValueError(f'{year}: Verschiedene Spielernamen im selben Statistikblock '
+                                 f'(Spalten {starts[-1][0]+1} und {idx+1})')
+            continue
+        starts.append((idx, name))
+    if len({name for _, name in starts}) != len(starts):
+        raise ValueError(f'{year}: Spielername in getrennten Statistikbloecken doppelt')
     if not starts:
         raise ValueError(f'{year}: Keine Spielernamen in Statistik 1 erkannt')
     days = {}
