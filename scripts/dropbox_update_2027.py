@@ -189,6 +189,38 @@ def update_awards(path,days):
  if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
  print('Auszeichnungen:',len(awards),'2027-Spieltage:',len(current))
 
+
+# Spielestatistik: historische JSON-Daten erhalten und nur 2027 ersetzen.
+def update_games(workbook_path, target=Path('spiele/spiele-daten.json')):
+    if not target.is_file():
+        raise ValueError('Spielestatistik fehlt: spiele/spiele-daten.json')
+    old=json.loads(target.read_text(encoding='utf-8'))
+    if not isinstance(old,list):raise ValueError('Ungueltiges Spiele-JSON')
+    historic=[r for r in old if str(r.get('year'))!='2027']
+    allowed={'Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten'}
+    wb=openpyxl.load_workbook(workbook_path,read_only=True,data_only=True)
+    try:
+        if 'Spiele' not in wb:raise ValueError('Tabellenblatt Spiele fehlt')
+        rows=wb['Spiele'].iter_rows(values_only=True)
+        header=next(rows)
+        current=[]
+        for rownum,row in enumerate(rows,2):
+            if not row or not isinstance(row[0],str):continue
+            game=row[0].strip()
+            if not game or game.lower()=='spiele' or game.isdigit():continue
+            for col in range(1,min(11,len(header))):
+                player=str(header[col]).strip() if header[col] is not None else ''
+                if player not in allowed or col>=len(row):continue
+                val=row[col]
+                if isinstance(val,(int,float)) and not isinstance(val,bool) and 0<=val<100:
+                    current.append({'year':'2027','game':game,'player':player,'fee':round(float(val),4),'row':rownum})
+    finally:wb.close()
+    updated=historic+current
+    if updated!=old:
+        target.write_text(json.dumps(updated,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+        print('Aktualisiert:',target)
+    print('Spielestatistik: historische Eintraege:',len(historic),'2027:',len(current))
+
 def main():
  a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
  try:
@@ -210,6 +242,7 @@ def main():
   awards_html=Path('auszeichnungen/index.html')
   if not awards_html.is_file():raise ValueError('Auszeichnungen fehlen: auszeichnungen/index.html')
   update_awards(awards_html,days)
+  update_games(a)
   print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
  finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
 if __name__=='__main__':main()
