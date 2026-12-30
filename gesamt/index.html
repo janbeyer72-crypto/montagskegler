@@ -25,4 +25,43 @@ let tr=document.createElement('tr');for(let value of [label,best?(idx===9?euro(b
 function setupBests(){let ps=document.getElementById('bestplayer'),ys=document.getElementById('bestyear');ps.textContent='';NAMES.forEach(n=>ps.add(new Option(n,n)));for(let y=2027;y>=2014;y--)ys.add(new Option(y,y));ps.onchange=drawBests;ys.onchange=drawBests;drawBests()}
 
 load();
-</script></body></html>
+</script></body><!-- Montagskegler App-Navigation -->
+<nav class="app-navigation">
+  <a href="/montagskegler/app/" class="app-home">
+    🏠 App-Startseite
+  </a>
+</nav>
+
+<style>
+  .app-navigation {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    background: #102a53;
+  }
+
+  .app-home {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #f4c65f;
+    color: #17233a;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 12px;
+  }
+
+  .app-home:hover,
+  .app-home:focus-visible {
+    background: #ffda82;
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .app-home {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style></html>
