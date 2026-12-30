@@ -42,8 +42,20 @@ def main():
   def write(rel,data):
    p=out/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(data,encoding='utf-8')
   write('spiele/spiele-daten.json',dump(games))
-  write('daten/alle-spieltage.json',dump([dates[k] for k in sorted(dates)]))
-  write('daten/jahre.json',dump({str(y):len(ds) for y,ds in sorted(years.items())}))
+  # Merge complete historic day objects from the existing recap/awards page.
+  historic={}
+  for source,var in [('auszeichnungen/index.html','AWARD_DAYS'),('rueckblick/index.html','DAYS')]:
+   f=root/source
+   if f.exists():
+    old,_,_=parse_assignment(f.read_text(encoding='utf-8'),var)
+    for d in old:
+     if isinstance(d,dict) and isinstance(d.get('date'),str):
+      historic.setdefault(d['date'],d)
+  if not any(k[:4]<'2027' for k in historic):
+   raise ValueError('Historische Spieltage fehlen: kein sicherer Gesamtimport moeglich')
+  historic.update(dates)
+  write('daten/alle-spieltage.json',dump([historic[k] for k in sorted(historic)]))
+  write('daten/jahre.json',dump({str(y):sum(k.startswith(str(y)) for k in historic) for y in sorted({int(k[:4]) for k in historic})}))
   for y,ds in years.items():write(f'daten/{y}.json',dump(ds))
   # Preserve historic days, replace only the imported years.
   for path,var in [('rueckblick/index.html','DAYS'),('auszeichnungen/index.html','AWARD_DAYS')]:
@@ -52,7 +64,12 @@ def main():
    text=p.read_text(encoding='utf-8');old,_,_=parse_assignment(text,var)
    combined={d['date']:d for d in old}
    combined.update(dates)
-   write(path,set_assignment(text,var,[combined[k] for k in sorted(combined)]))
+   text=set_assignment(text,var,[combined[k] for k in sorted(combined)])
+   if var=='AWARD_DAYS':
+    # Existing awards page already recalculates best evenings and Dauerbrenner
+    # at runtime from AWARD_DAYS; this keeps those rules current.
+    text=text.replace('Höchstens 10 Kegelabende im Jahr versäumt (Anwesenheit an allen erfassten Spieltagen geprüft).','Mindestens 40 tatsächliche Teilnahmen im Kalenderjahr.')
+   write(path,text)
   # Annual pages: clone existing annual template if a new year has no page.
   template=root/'2027/index.html'
   if not template.exists():raise FileNotFoundError('2027/index.html')
@@ -80,10 +97,11 @@ def main():
   # Rekordbook reads annual pages; extend year loop without changing special records.
   path='rekorde/index.html';text=(root/path).read_text(encoding='utf-8')
   maxyear=max(years);text=re.sub(r'y\s*<=\s*2027',f'y<={maxyear}',text)
+  text=text.replace('2014–2027',f'2014–{maxyear}').replace('2014\u20132027',f'2014–{maxyear}')
   write(path,text)
   # Six-day records require separate Rekorde.xlsx source; do not invent them.
   six=root/'6tage/index.html'
   if six.exists():write('6tage/index.html',six.read_text(encoding='utf-8'))
   print('VORSCHAU fertig:',len(years),'Jahre,',len(games),'Spiele. Keine GitHub-Datei geaendert.')
-  print('OFFEN: AWARDS-Neuberechnung und 6-Tage-Rekorde aus Rekorde.xlsx.')
+  print('HINWEIS: Mannschaftsrekorde im 6-Tage-Rennen benoetigen weiterhin Rekorde.xlsx; bestehende Werte unveraendert.')
 if __name__=='__main__':main()
