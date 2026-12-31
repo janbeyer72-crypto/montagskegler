@@ -43,6 +43,21 @@ jobs:
           finally:
               Path(workbook).unlink(missing_ok=True)
           PY
+      - name: Alle 6-Tage-Ergebnisse aktualisieren
+        env:
+          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
+        run: |
+          python - <<'PYCODE'
+          import importlib.util, subprocess, sys
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update_2027.py')
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          workbook=mod.download('DROPBOX_URL')
+          try:
+              subprocess.run([sys.executable,'scripts/refresh_6tage_results.py','--workbook',str(workbook)],check=True)
+          finally:
+              Path(workbook).unlink(missing_ok=True)
+          PYCODE
       - name: Neue Medaillen im Spieltagsrueckblick aktualisieren
         run: python scripts/refresh_awards_hook.py --recap rueckblick/index.html --awards auszeichnungen/index.html
       - name: Sechs Seiten aktualisieren
