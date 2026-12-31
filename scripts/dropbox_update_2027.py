@@ -369,6 +369,18 @@ def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), r
     if new!=old_html:recap.write_text(new,encoding='utf-8')
     print('Spielauswertungen 2027:',len(current),'Einzelpreise:',len(flat))
 
+def check_recap_award_display(path):
+    """Prevent publishing a recap with duplicate or inconsistently ordered medals."""
+    html = path.read_text(encoding='utf-8')
+    required = (
+        "safe(x.name)+' · '+safe(x.label)",
+        "const unique=newly.filter(a=>!awarded.has",
+        "const extra=unique.map(a=>",
+    )
+    missing = [part for part in required if part not in html]
+    if missing:
+        raise ValueError('Rückblick-Auszeichnungen: korrigierte HTML-Version fehlt. Bitte rueckblick/index.html ersetzen.')
+
 def main():
  a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
  try:
@@ -391,6 +403,7 @@ def main():
   if not awards_html.is_file():raise ValueError('Auszeichnungen fehlen: auszeichnungen/index.html')
   update_awards(awards_html,days)
   update_games(a,days)
+  check_recap_award_display(recap_html)
   print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
  finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
 if __name__=='__main__':main()
