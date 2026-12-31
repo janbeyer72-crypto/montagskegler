@@ -208,8 +208,16 @@ const GAME_RESULTS_2026=[{"date":"2021-06-14","game":"Preise","players":[{"name"
  if(!newly.length)return;
  const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icons={Bronze:'🥉',Silber:'🥈',Gold:'🥇'};
+ // Bereits verliehene Medaillen aus VERIFIED_NEW_MEDALS nicht erneut anzeigen.
+ // Sechstagesieger und 6-Tage-König bezeichnen dieselbe Auszeichnung.
+ const canonical=x=>String(x).toLocaleLowerCase('de-DE').replace(/[\s-]/g,'').replace('sechstagesieger','6tagekönig');
+ const awarded=new Set((typeof VERIFIED_NEW_MEDALS!=='undefined'?VERIFIED_NEW_MEDALS:[])
+   .filter(x=>x.date===current)
+   .map(x=>[x.name,canonical(x.label),x.tier].join('|')));
+ const unique=newly.filter(a=>!awarded.has([a.name,canonical(a.game),a.tier].join('|')));
+ if(!unique.length)return;
  const existing=root.innerHTML;
- const extra=newly.map(a=>'<div class="award-item award-game-card"><b>'+escape(a.name)+'</b> · '+icons[a.tier]+' '+escape(a.game)+' · '+a.tier+'<br><small>'+a.n+' Siege hintereinander</small></div>').join('');
+ const extra=unique.map(a=>'<div class="award-item award-game-card"><b>'+escape(a.name)+'</b> · '+icons[a.tier]+' '+escape(a.game)+' · '+a.tier+'<br><small>'+a.n+' Siege hintereinander</small></div>').join('');
  root.innerHTML=existing.includes('An diesem Spieltag wurde keine neue Auszeichnung erreicht.')?extra:existing+extra;
 })();
 
