@@ -2,6 +2,7 @@
 """Update spielestatistiken/index.html from 2027 workbook; empty sheet is valid."""
 import argparse, json, re
 from datetime import date, datetime
+from openpyxl.utils.datetime import from_excel
 from pathlib import Path
 import openpyxl
 
@@ -16,6 +17,9 @@ def build(workbook,html):
         for row in ws.iter_rows(min_row=2,max_col=72,values_only=True):
             raw=row[0]
             if isinstance(raw,datetime): raw=raw.date()
+            elif isinstance(raw,(int,float)) and not isinstance(raw,bool):
+                try: raw=from_excel(raw,wb.epoch).date()
+                except (ValueError,OverflowError,AttributeError): continue
             if not isinstance(raw,date):
                 continue
             for game,start in GAMES:
