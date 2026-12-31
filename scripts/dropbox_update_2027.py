@@ -192,26 +192,125 @@ def calculate_awards(days):
    if len(seen)>=5:award(n,y,'legende','Mindestens fünf verschiedene Auszeichnungsarten');break
  return awards
 
-def update_awards(path,days):
- old=path.read_text(encoding='utf-8')
- match=re.search(r'(const AWARD_DAYS=)(\[.*?\])(;const AWARDS=)(\[.*?\])(,NAMES=)',old,flags=re.S)
- if not match:raise ValueError('Auszeichnungs-Datenblöcke fehlen: '+str(path))
- historical=[d for d in json.loads(match.group(2)) if not d['date'].startswith('2027-')]
- current=[]
- for day in days:
-  players={}
-  for name,v in day['players'].items():
-   if not isinstance(v[4],(int,float)) or isinstance(v[4],bool):continue
-   def num(i):return v[i] if isinstance(v[i],(int,float)) and not isinstance(v[i],bool) else None
-   players[name]={'neun':num(0),'ecken':num(1),'raeumer':num(3),'gesamt':num(4),'six':num(6)}
-  if players:current.append({'date':day['date'],'players':players})
- all_days=sorted(historical+current,key=lambda d:d['date'])
- awards=calculate_awards(all_days)
- new=old[:match.start(2)]+json.dumps(all_days,ensure_ascii=False,separators=(',',':'))+old[match.end(2):match.start(4)]+json.dumps(awards,ensure_ascii=False,separators=(',',':'))+old[match.end(4):]
- if new!=old:path.write_text(new,encoding='utf-8');print('Aktualisiert:',path)
- print('Auszeichnungen:',len(awards),'2027-Spieltage:',len(current))
-
-
+def update_awards(path, days):
+    """Refresh 2027 cards; preserve every historical award and the embedded brass icon."""
+    from collections import defaultdict
+    html=path.read_text(encoding='utf-8')
+    match=re.search(r'(const DATA=)(\[.*?\])(;const \$=)',html,re.S)
+    if not match:raise ValueError('Kartenansicht erwartet: const DATA=[...];const $=')
+    old=json.loads(match.group(2))
+    if not isinstance(old,list) or not all(isinstance(a,dict) and 'year' in a for a in old):raise ValueError('Ungültige Auszeichnungen')
+    # Preserve historical cards and replace the entire 2027 award year, idempotently.
+    historical=[a for a in old if int(a['year'])!=2027]
+    recap=Path('rueckblick/index.html').read_text(encoding='utf-8')
+    m=re.search(r'const DAYS=(\[.*?\]);const \$=',recap,re.S)
+    if not m:raise ValueError('Rückblick-Tagesdaten fehlen')
+    all_days=sorted(json.loads(m.group(1)),key=lambda d:d['date'])
+    current=[d for d in all_days if d['date'].startswith('2027-')]
+    if len(current)!=len(days):raise ValueError('2027-Spieltage im Rückblick unvollständig')
+    names=['Steve','Adriano','Jan','Mike','Ecki','Fitze','Micha','Troster','Rene','Carsten']
+    def num(v):return isinstance(v,(int,float)) and not isinstance(v,bool)
+    def short(d):return d[8:10]+'.'+d[5:7]+'.' if len(d)==10 else d
+    awards=[]
+    def add(player,title,medal,detail):
+        awards.append(dict(year=2027,player=player,title=title,medal=medal,detail=detail))
+    def tier(value,thresholds):return 'Gold' if value>=thresholds[2] else 'Silber' if value>=thresholds[1] else 'Bronze' if value>=thresholds[0] else None
+    stats=defaultdict(lambda:dict(days=0,neun=0,ecken=0,pins=0,best_neun=0,best_ecken=0,total=0))
+    # Count only actually present players, not empty cells.
+    for d in current:
+        for v in d.get('players',[]):
+            n=v['name']; x=stats[n]; x['days']+=1
+            x['neun']+=v.get('neun') or 0;x['ecken']+=v.get('ecken') or 0
+            x['best_neun']=max(x['best_neun'],v.get('neun') or 0)
+            x['best_ecken']=max(x['best_ecken'],v.get('ecken') or 0)
+            x['total']+=v.get('gesamt') or 0
+        holder=d.get('pinHolder')
+        if holder:stats[holder['name']]['pins']+=1
+    for n,x in stats.items():
+        if not x['days']:continue
+        for title,value,threshold in [('Dauerbrenner',x['days'],(35,40,45)),('Rattenkönig',x['best_ecken'],(3,4,5)),('Präzisionskegler',x['best_neun'],(4,5,6))]:
+            medal=tier(value,threshold)
+            if medal:add(n,title,medal,f'{value} '+('Spieltage' if title=='Dauerbrenner' else 'Ecken' if title=='Rattenkönig' else 'Neunen'))
+    # Rank yearly totals; equal scores share rank and skipped placements.
+    for title,metric in [('Neunenkönig','neun'),('Eckenkönig','ecken'),('Bestimmerkönig','bestimmer'),('Pinkönig','pins')]:
+        values={n:x.get(metric,0) for n,x in stats.items() if x['days'] and x.get(metric,0)>0}
+        for n,v in values.items():
+            rank=1+sum(z>v for z in values.values())
+            if rank<=3:add(n,title,{1:'Gold',2:'Silber',3:'Bronze'}[rank],f'Platz {rank} · {v} im Jahr 2027')
+    # Annual bestimmer count, and multi-award streaks from independent runs.
+    for d in current:
+        vals=[v for v in d.get('players',[]) if num(v.get('gesamt'))]
+        if vals:
+            top=max(v['gesamt'] for v in vals)
+            for v in vals:
+                if v['gesamt']==top:stats[v['name']]['bestimmer']=stats[v['name']].get('bestimmer',0)+1
+    # Replace bestimmer rankings with calculated values.
+    awards[:]=[a for a in awards if a['title']!='Bestimmerkönig']
+    values={n:x.get('bestimmer',0) for n,x in stats.items() if x.get('bestimmer',0)>0}
+    for n,v in values.items():
+        rank=1+sum(z>v for z in values.values())
+        if rank<=3:add(n,'Bestimmerkönig',{1:'Gold',2:'Silber',3:'Bronze'}[rank],f'Platz {rank} · {v} Bestimmer-Erfolge')
+    # Pin series, day-best series; continue over the year boundary.
+    for title,metric,thresholds in [('Pinbehalter','pin',(2,3,4)),('Dauerbestimmer','gesamt',(3,4,5)),('Räumerkönig','raeumer',(3,4,5))]:
+        runs=defaultdict(list)
+        def finish(n):
+            seq=runs[n]
+            if seq and seq[-1].startswith('2027-'):
+                medal=tier(len(seq),thresholds)
+                if medal:add(n,title,medal,f'{len(seq)} Erfolge in Folge · {short(seq[0])} bis {short(seq[-1])}')
+            runs[n]=[]
+        for d in all_days:
+            players=d.get('players',[])
+            if metric=='pin':winners={d['pinHolder']['name']} if d.get('pinHolder') else set()
+            else:
+                vals={v['name']:v[metric] for v in players if num(v.get(metric))}
+                winners={n for n,v in vals.items() if v==max(vals.values())} if vals else set()
+            for n in names:
+                if n in winners:runs[n].append(d['date'])
+                elif runs[n]:finish(n)
+        for n in names:
+            if runs[n]:finish(n)
+    # Game-specific streaks, 0 EUR is a win. Historical 2019 intentionally excluded.
+    games={'Preise':'Preisrebell','Autorennen':'Rennsieger','Duplo':'Duploverputzer','Gassenschieben':'Gassenkönig','Tannenbaum':'Tannenbaumkönig','Häuschen':'Hausherr','21 Abwärts':'21 Abwärtskönig','7 Überschieben':'Überschieberkönig','17 & 4':'17&4-King','4 Gewinnt':'Viererkönig','Bowling':'Bowling-Champion','Tag Berg Nacht':'Gipfelstürmer','Fuchsjagd':'Fuchsjäger','22 Abwärts':'22 Abwärtskönig','6-Tage-Rennen':'Sechstagesieger','Mensch ärger dich nicht':'Ärgerkönig','6-Tage-Räumer':'Räumer-Champion','Abräumer in die Preise':'Abräumkönig','Plus Minus Mal Geteilt':'Rechenkünstler','Hausnummer':'Hausnummernkönig','Gerade & Ungerade':'Zahlenjongleur','Bingo':'Bingo-König','Wassergraben':'Jockey','Ebbe & Flut':'Gezeitenkönig','Poker':'Poker-Ass'}
+    records=json.loads(Path('spiele/spiele-daten.json').read_text(encoding='utf-8'))
+    grouped=defaultdict(dict)
+    for r in records:
+        y=int(r.get('year',0));g=r.get('game');n=r.get('player');fee=r.get('fee')
+        if y<2020 or y>2027 or g not in games or n not in names or not num(fee):continue
+        key=(y,r.get('date') or '',int(r.get('row') or 0),g)
+        if n in grouped[key]:raise ValueError('Doppelter Spielpreis '+str((key,n)))
+        grouped[key][n]=fee==0
+    for game,title in games.items():
+        runs=defaultdict(list)
+        def finish(n):
+            seq=runs[n]
+            if seq and seq[-1][0]==2027:
+                medal=tier(len(seq),(3,4,5))
+                if medal:
+                    def label(item):return short(item[1]) if item[1] else str(item[0])+' (Datum unbekannt)'
+                    add(n,title,medal,f'{len(seq)} Siege in Folge · {label(seq[0])} bis {label(seq[-1])}')
+            runs[n]=[]
+        for key in sorted(k for k in grouped if k[3]==game):
+            for n,win in grouped[key].items():
+                if win:runs[n].append(key)
+                else:finish(n)
+        for n in names:
+            if runs[n]:finish(n)
+    # Aufsteiger: annual average, 5 Volle + 5 Räumer (Gesamt), vs previous year.
+    prev=defaultdict(list)
+    for d in all_days:
+        if not d['date'].startswith('2026-'):continue
+        for v in d.get('players',[]):
+            if num(v.get('gesamt')):prev[v['name']].append(v['gesamt'])
+    for n,x in stats.items():
+        if x['days'] and prev.get(n):
+            delta=x['total']/x['days']-sum(prev[n])/len(prev[n]);medal=tier(delta,(2,3,4))
+            if medal:add(n,'Aufsteiger',medal,f'Jahresdurchschnitt +{delta:.2f} zum Vorjahr')
+    result=historical+awards
+    if len(result)<len(historical):raise ValueError('Historische Medaillen verloren')
+    updated=html[:match.start(2)]+json.dumps(result,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+html[match.end(2):]
+    if updated!=html:path.write_text(updated,encoding='utf-8')
+    print('Auszeichnungskarten 2027:',len(awards),'historisch erhalten:',len(historical))
 # Spielestatistik: historische JSON-Daten erhalten und nur 2027 ersetzen.
 def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), recap=Path('rueckblick/index.html')):
     """Read dated games; reject unknown dates instead of silently shifting them."""
