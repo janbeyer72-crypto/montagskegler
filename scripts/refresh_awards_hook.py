@@ -43,7 +43,11 @@ def main():
    for d in days:last[d['date'][:4]]=max(last.get(d['date'][:4],''),d['date'])
    for x in awarddata:
     if x.get('title') in {'Neunenkönig','Eckenkönig','Bestimmerkönig','Pinkönig','Aufsteiger'}:
-     date=last.get(str(x['year']))
+     year=int(x['year'])
+     # Jahresmedaillen erst nach Ablauf des Kalenderjahres freigeben.
+     # Danach werden sie rückwirkend dem letzten erfassten Kegelabend zugeordnet.
+     if year >= datetime.date.today().year:continue
+     date=last.get(str(year))
      if date:events.append(dict(date=date,name=x['player'],label=x['title'],tier=x['medal'],detail=x['detail']+' · Jahresabschluss'))
  events=list({(x['date'],x['name'],x['label'],x['tier']):x for x in events}.values())
  start='/* MONTAGSKEGLER_AWARDS_START */';end='/* MONTAGSKEGLER_AWARDS_END */'
