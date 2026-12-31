@@ -163,7 +163,7 @@ const VERIFIED_NEW_MEDALS=[{"date":"2021-06-28","name":"Adriano","label":"Preisr
  }
  const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  for(const x of VERIFIED_NEW_MEDALS.filter(x=>x.date===current)){hits.push({name:x.name,label:icons[x.tier]+' '+x.label+' · '+x.tier,detail:x.detail});}
- $('newAwards').innerHTML=hits.length?hits.map(x=>'<div class="record"><b>'+safe(x.label)+' · '+safe(x.name)+'</b><small>'+safe(x.detail)+'</small></div>').join(''):'<p>An diesem Spieltag wurde keine neue Auszeichnung erreicht.</p>';
+ $('newAwards').innerHTML=hits.length?hits.map(x=>'<div class="record"><b>'+safe(x.name)+' · '+safe(x.label)+'</b><small>'+safe(x.detail)+'</small></div>').join(''):'<p>An diesem Spieltag wurde keine neue Auszeichnung erreicht.</p>';
 })();
 
 // Spielauswertung 2026: Excel-Spalte L enthält das Datum.
