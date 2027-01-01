@@ -1,0 +1,58 @@
+name: Gemeinsames Update - Vergleichstest
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vergleichen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Abhaengigkeiten
+        run: python -m pip install openpyxl requests
+      - name: Vorbedingungen pruefen
+        run: |
+          test -f scripts/montagskegler_update.py
+          test -f scripts/app_seiten_gesamt.py
+          test -f scripts/app_seiten_verbinden.py
+          test -f scripts/gemeinsames_update.py
+          test -f scripts/vergleichstest_montagskegler.py
+          test -f jahresquellen.json
+          test -f spiele/spiele-daten.json
+      - name: Excelquellen einmal importieren
+        env:
+          DROPBOX_TOKEN: ${{ secrets.DROPBOX_TOKEN }}
+        run: |
+          python scripts/montagskegler_update.py --config jahresquellen.json --history spiele/spiele-daten.json --output import-vorschau
+      - name: Bisherige Vorschau erstellen
+        run: |
+          python scripts/app_seiten_gesamt.py --preview import-vorschau --repo . --output alte-vorschau
+          python scripts/app_seiten_verbinden.py --preview import-vorschau --repo . --output alte-vorschau
+      - name: Neue Vorschau erstellen
+        run: |
+          python scripts/gemeinsames_update.py --root . --output neue-vorschau --config jahresquellen.json --history spiele/spiele-daten.json
+          python scripts/gemeinsames_update.py --root . --output wiederholung --config jahresquellen.json --history spiele/spiele-daten.json
+      - name: Vergleich ausfuehren
+        id: compare
+        continue-on-error: true
+        run: |
+          python scripts/vergleichstest_montagskegler.py --baseline alte-vorschau --candidate neue-vorschau --repeat wiederholung --reference spiele/spiele-daten.json --report vergleichsbericht.json
+      - name: Bericht und Vorschauen sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemeinsames-update-vergleich
+          path: |
+            vergleichsbericht.json
+            alte-vorschau/
+            neue-vorschau/
+            wiederholung/
+          if-no-files-found: warn
+      - name: Ergebnis bewerten
+        if: steps.compare.outcome == 'failure'
+        run: |
+          echo 'Vergleich hat Unterschiede oder fehlende Ausgaben gefunden.'
+          exit 1
