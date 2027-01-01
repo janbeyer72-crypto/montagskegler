@@ -309,6 +309,8 @@ def update_awards(path, days):
     result=historical+awards
     if len(result)<len(historical):raise ValueError('Historische Medaillen verloren')
     updated=html[:match.start(2)]+json.dumps(result,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+html[match.end(2):]
+      # Veralteten Testversions-Hinweis auch nach weiteren Wochenlaeufen entfernen.
+    updated=re.sub(r'<p\s+class=["\']notice["\'][^>]*>.*?</p>', '', updated, flags=re.S|re.I)
     if updated!=html:path.write_text(updated,encoding='utf-8')
     print('Auszeichnungskarten 2027:',len(awards),'historisch erhalten:',len(historical))
 # Spielestatistik: historische JSON-Daten erhalten und nur 2027 ersetzen.
@@ -400,8 +402,9 @@ def main():
   update_recap(recap_html,days)
   awards_html=Path('auszeichnungen/index.html')
   if not awards_html.is_file():raise ValueError('Auszeichnungen fehlen: auszeichnungen/index.html')
-  update_awards(awards_html,days)
+  # Erst die aktuelle Spielhistorie schreiben, dann Auszeichnungen daraus berechnen.
   update_games(a,days)
+  update_awards(awards_html,days)
   check_recap_award_display(recap_html)
   print('Spieltage:',len(days))
  finally:a.unlink(missing_ok=True)
