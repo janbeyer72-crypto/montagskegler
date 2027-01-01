@@ -34,6 +34,23 @@ jobs:
           finally:
               Path(workbook).unlink(missing_ok=True)
           PYCODE
+      - name: Ergebnisse kontrollieren
+        run: |
+          python - <<'PYTEST'
+          import json,re
+          from pathlib import Path
+          d=json.loads(Path('test_rennen/rennen.json').read_text())
+          h=Path('test_rennen/6tage.html').read_text()
+          a=Path('test_rennen/auszeichnungen.html').read_text()
+          data=json.loads(re.search(r'const DATA=(\{.*?\});let mode=',h,re.S).group(1))
+          assert '31.12.2026' not in json.dumps(data)
+          assert sum(t[6]==302 and t[0]=='Ecki' and t[3]=='Jan' for t in data['teams'])==1
+          assert sum(x[0]=='Ecki' and x[2]==151 and x[3]=='28.12.2026' for x in data['individual'])==1
+          awards=json.loads(re.search(r'const DATA=(\[.*?\]);',a,re.S).group(1))
+          hits=[x for x in awards if x.get('title')=='300er-Club' and x.get('year')==2018]
+          assert len(hits)==2 and {x['player'] for x in hits}=={'Ecki','Jan'}
+          print('Historie, 300er-Auszeichnungen und HTML: OK')
+          PYTEST
       - name: Ergebnis als Artifact sichern
         uses: actions/upload-artifact@v4
         with:
