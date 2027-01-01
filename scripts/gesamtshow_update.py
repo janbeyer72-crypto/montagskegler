@@ -20,7 +20,7 @@ def fmtdate(iso):return datetime.date.fromisoformat(iso).strftime('%d.%m.%Y')
 def jsjson(v):return json.dumps(v,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--html',default='gesamt/index.html');p.add_argument('--recap',default='rueckblick/index.html');p.add_argument('--games',default='spiele/spiele-daten.json');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--html',default='gesamt/index.html');p.add_argument('--recap',default='rueckblick/index.html');p.add_argument('--games',default='spiele/spiele-daten.json');p.add_argument('--teams',default='gesamt/6tage-mannschaften.json');a=p.parse_args()
     path=Path(a.html);original=path.read_text(encoding='utf-8');m,charts=block(original,'charts')
     baseline_match=re.search(r'const BASE_CHARTS=(\[.*?\]);',original,re.S)
     if baseline_match:charts=json.loads(baseline_match.group(1))
@@ -94,15 +94,34 @@ def main():
                 c['rows']=best3(values.items()) if c['type']=='award' else ranking(values.items())
     # All historical game records in the JSON are counted, but 2014-2018 are not in it.
     winners=collections.defaultdict(collections.Counter)
+    played=collections.defaultdict(set)
     for r in games:
         try:y=int(r.get('year',0))
         except (TypeError,ValueError):continue
         game=r.get('game');name=r.get('player');fee=r.get('fee')
+        if 2014<=y<=2027 and game and name and game not in SKIP_GAMES and r.get('row') is not None:
+            played[game].add((y,str(r['row'])))
         if 2014<=y<=2027 and game and name and game not in SKIP_GAMES and num(fee) and fee==0:
             winners[game][('Troster' if name=='Sven' else name)]+=1
     awards=[]
     for game,counts in sorted(winners.items()):
-        if counts:awards.append({'type':'award','title':'Spielauszeichnung · '+game,'rows':best3(counts.items()),'unit':'Sieg'})
+        if counts:awards.append({'type':'award','title':'Spielauszeichnung · '+game,'rows':best3(counts.items()),'unit':'Sieg','played':len(played[game])})
+    # Separate team record list; a repeated team is allowed to take multiple podium places.
+    team_path=Path(a.teams)
+    if team_path.exists():
+        team_records=json.loads(team_path.read_text(encoding='utf-8'))
+        valid=[]
+        for entry in team_records:
+            if not isinstance(entry,dict):continue
+            team=entry.get('team');points=entry.get('points');date=entry.get('date','')
+            if not isinstance(team,list) or len(team)!=2 or not all(isinstance(n,str) and n.strip() for n in team):continue
+            if not isinstance(points,(int,float)) or isinstance(points,bool):continue
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(date)):continue
+            valid.append((points,str(date),team))
+        valid.sort(key=lambda x:(-x[0],x[1],x[2]))
+        if valid:
+            awards.append({'type':'award','title':'Spielauszeichnung · 6-Tage-Rennen · Beste Mannschaften',
+              'rows':[[' & '.join(team),score,date[8:10]+'.'+date[5:7]+'.'+date[:4]] for score,date,team in valid[:3]],'unit':'Punkte'})
     result=base+awards+finals
     if current:
         for c in result:
