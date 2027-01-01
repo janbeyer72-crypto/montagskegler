@@ -138,6 +138,9 @@ def update_awards_html(source,target,qualifiers):
     dest.write_text(updated,encoding='utf-8')
     return len(qualifiers)*2
 
+def format_throws(values):
+ return ' '.join(str(x) for x in values) if values and all(x is not None for x in values) else '–'
+
 def clean_html(source,results,target):
  s=Path(source).read_text(encoding='utf-8'); d=results
  m=re.search(r'const DATA=(\{.*?\});let mode=',s,re.S); assert m,'DATA fehlt'
@@ -149,7 +152,7 @@ def clean_html(source,results,target):
   key=(r[0],tuple(sorted(r[1:3])),r[3]);
   if key in seen:continue
   seen.add(key)
-  teams.append([r[1],len(r[4] or []),r[6],r[2],len(r[7] or []),r[9],r[3],r[0],' '.join(map(str,r[4] or [])),' '.join(map(str,r[7] or []))])
+  teams.append([r[1],len(r[4] or []),r[6],r[2],len(r[7] or []),r[9],r[3],r[0],format_throws(r[4]),format_throws(r[7])])
  singles=[];seen=set()
  for r in d['individual']:
   date=r['date']; day=date[8:10]+'.'+date[5:7]+'.'+date[:4]
