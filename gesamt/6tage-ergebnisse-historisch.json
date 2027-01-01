@@ -1,0 +1,629 @@
+{
+  "format_version": 1,
+  "description": "Alle aus 2026 Excel erfassten 6-Tage-Rennen-Ergebnisse, inklusive vorhandener Wuerfe, plus bisherige historische Mannschaftsrekorde",
+  "results": [
+    {
+      "team": [
+        "Ecki",
+        "Jan"
+      ],
+      "points": 302,
+      "date": "2018-01-22"
+    },
+    {
+      "date": "2026-02-16",
+      "team": [
+        "Mike",
+        "Ecki"
+      ],
+      "points": 265,
+      "players": [
+        {
+          "name": "Mike",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 31,
+          "points": 99
+        },
+        {
+          "name": "Ecki",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 46,
+          "points": 166
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 2,
+      "block": 1
+    },
+    {
+      "date": "2026-03-16",
+      "team": [
+        "Ecki"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Ecki",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 42,
+          "points": 151
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 3,
+      "block": 1
+    },
+    {
+      "date": "2026-03-16",
+      "team": [
+        "Steve"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Steve",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 39,
+          "points": 141
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 3,
+      "block": 2
+    },
+    {
+      "date": "2026-03-16",
+      "team": [
+        "Jan",
+        "Mike"
+      ],
+      "points": 262,
+      "players": [
+        {
+          "name": "Jan",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 39,
+          "points": 138
+        },
+        {
+          "name": "Mike",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 33,
+          "points": 124
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 5,
+      "block": 1
+    },
+    {
+      "date": "2026-03-30",
+      "team": [
+        "Adriano",
+        "Mike"
+      ],
+      "points": 279,
+      "players": [
+        {
+          "name": "Adriano",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 41,
+          "points": 147
+        },
+        {
+          "name": "Mike",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 37,
+          "points": 132
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 4,
+      "block": 1
+    },
+    {
+      "date": "2026-04-06",
+      "team": [
+        "Micha",
+        "Fitze"
+      ],
+      "points": 268,
+      "players": [
+        {
+          "name": "Micha",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 40,
+          "points": 140
+        },
+        {
+          "name": "Fitze",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 40,
+          "points": 128
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 6,
+      "block": 1
+    },
+    {
+      "date": "2026-04-27",
+      "team": [
+        "Jan"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Jan",
+          "throws": [
+            9,
+            2,
+            8,
+            8,
+            7,
+            9
+          ],
+          "throw_sum": 43,
+          "points": 158
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 7,
+      "block": 1
+    },
+    {
+      "date": "2026-05-18",
+      "team": [
+        "Fitze",
+        "Adriano"
+      ],
+      "points": 260,
+      "players": [
+        {
+          "name": "Fitze",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 34,
+          "points": 120
+        },
+        {
+          "name": "Adriano",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 44,
+          "points": 140
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 8,
+      "block": 1
+    },
+    {
+      "date": "2026-06-08",
+      "team": [
+        "Mike"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Mike",
+          "throws": [
+            6,
+            6,
+            4,
+            7,
+            9,
+            9
+          ],
+          "throw_sum": 41,
+          "points": 157
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 9,
+      "block": 1
+    },
+    {
+      "date": "2026-06-22",
+      "team": [
+        "Jan",
+        "Ecki"
+      ],
+      "points": 260,
+      "players": [
+        {
+          "name": "Jan",
+          "throws": [
+            8,
+            3,
+            8,
+            4,
+            8,
+            8
+          ],
+          "throw_sum": 39,
+          "points": 142
+        },
+        {
+          "name": "Ecki",
+          "throws": [
+            8,
+            8,
+            7,
+            2,
+            7,
+            5
+          ],
+          "throw_sum": 37,
+          "points": 118
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 10,
+      "block": 1
+    },
+    {
+      "date": "2026-06-29",
+      "team": [
+        "Mike",
+        "Adriano"
+      ],
+      "points": 263,
+      "players": [
+        {
+          "name": "Mike",
+          "throws": [
+            5,
+            6,
+            4,
+            7,
+            5,
+            5
+          ],
+          "throw_sum": 32,
+          "points": 112
+        },
+        {
+          "name": "Adriano",
+          "throws": [
+            8,
+            7,
+            7,
+            5,
+            8,
+            8
+          ],
+          "throw_sum": 43,
+          "points": 151
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 11,
+      "block": 1
+    },
+    {
+      "date": "2026-08-24",
+      "team": [
+        "Troster",
+        "Micha"
+      ],
+      "points": 265,
+      "players": [
+        {
+          "name": "Troster",
+          "throws": [
+            3,
+            5,
+            6,
+            9,
+            6,
+            8
+          ],
+          "throw_sum": 37,
+          "points": 145
+        },
+        {
+          "name": "Micha",
+          "throws": [
+            8,
+            7,
+            3,
+            6,
+            7,
+            5
+          ],
+          "throw_sum": 36,
+          "points": 120
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 12,
+      "block": 1
+    },
+    {
+      "date": "2026-09-07",
+      "team": [
+        "Ecki",
+        "Jan"
+      ],
+      "points": 277,
+      "players": [
+        {
+          "name": "Ecki",
+          "throws": [
+            6,
+            8,
+            7,
+            9,
+            7,
+            5
+          ],
+          "throw_sum": 42,
+          "points": 144
+        },
+        {
+          "name": "Jan",
+          "throws": [
+            6,
+            7,
+            3,
+            4,
+            8,
+            8
+          ],
+          "throw_sum": 36,
+          "points": 133
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 14,
+      "block": 1
+    },
+    {
+      "date": "2026-09-28",
+      "team": [
+        "Jan"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Jan",
+          "throws": [
+            8,
+            5,
+            7,
+            9,
+            9,
+            6
+          ],
+          "throw_sum": 44,
+          "points": 156
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 13,
+      "block": 1
+    },
+    {
+      "date": "2026-10-12",
+      "team": [
+        "Micha"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Micha",
+          "throws": [
+            5,
+            3,
+            7,
+            7,
+            8,
+            7
+          ],
+          "throw_sum": 37,
+          "points": 142
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 15,
+      "block": 1
+    },
+    {
+      "date": "2026-10-19",
+      "team": [
+        "Ecki"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Ecki",
+          "throws": [
+            7,
+            2,
+            6,
+            7,
+            9,
+            9
+          ],
+          "throw_sum": 40,
+          "points": 156
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 16,
+      "block": 1
+    },
+    {
+      "date": "2026-10-19",
+      "team": [
+        "Carsten"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Carsten",
+          "throws": [
+            5,
+            3,
+            8,
+            5,
+            4,
+            9
+          ],
+          "throw_sum": 34,
+          "points": 129
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 16,
+      "block": 2
+    },
+    {
+      "date": "2026-11-23",
+      "team": [
+        "Fitze",
+        "Ecki"
+      ],
+      "points": 280,
+      "players": [
+        {
+          "name": "Fitze",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 39,
+          "points": 138
+        },
+        {
+          "name": "Ecki",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 39,
+          "points": 142
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 17,
+      "block": 1
+    },
+    {
+      "date": "2026-12-28",
+      "team": [
+        "Jan"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Jan",
+          "throws": [
+            8,
+            7,
+            7,
+            5,
+            8,
+            9
+          ],
+          "throw_sum": 44,
+          "points": 157
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 18,
+      "block": 1
+    }
+  ]
+}
