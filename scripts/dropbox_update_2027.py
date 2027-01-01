@@ -382,16 +382,15 @@ def check_recap_award_display(path):
         raise ValueError('Rückblick-Auszeichnungen: korrigierte HTML-Version fehlt. Bitte rueckblick/index.html ersetzen.')
 
 def main():
- a=download('DROPBOX_URL');b=download('DROPBOX_REKORDE_URL')
+ a=download('DROPBOX_URL')
  try:
-  names,days=season(a);record=races(b)
+  names,days=season(a)
   season_html=Path('2027/index.html');race_html=Path('6tage/index.html');comparison_html=Path('vergleich/index.html')
   # Validate all target blocks before writing anything.
   sh=season_html.read_text();rh=race_html.read_text()
   if 'id="extraDays"' not in sh or 'id="extraNames"' not in sh or 'const DATA=' not in rh:raise ValueError('HTML-Format unerwartet')
   write_block(season_html,r'(<script type="application/json" id="extraDays">)(.*?)(</script>)',days)
   write_block(season_html,r'(<script type="application/json" id="extraNames">)(.*?)(</script>)',names)
-  write_block(race_html,r'(const DATA=)(\{.*?\})(;let mode=)',record)
   update_comparison(comparison_html,days)
   development_html=Path('entwicklung/index.html')
   if not development_html.is_file():raise ValueError('Spielerentwicklung fehlt: entwicklung/index.html')
@@ -404,6 +403,6 @@ def main():
   update_awards(awards_html,days)
   update_games(a,days)
   check_recap_award_display(recap_html)
-  print('Spieltage:',len(days),'Mannschaftsrekorde:',len(record['teams']))
- finally:a.unlink(missing_ok=True);b.unlink(missing_ok=True)
+  print('Spieltage:',len(days))
+ finally:a.unlink(missing_ok=True)
 if __name__=='__main__':main()
