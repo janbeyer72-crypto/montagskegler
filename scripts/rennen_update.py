@@ -33,8 +33,12 @@ def read_races(files):
                         return {'name':name.strip(),'throws':throws,'sum':row[offset+7] if number(row[offset+7]) else None,'points':row[offset+8] if number(row[offset+8]) else None}
                     a=player(start);b=player(start+9)
                     total=row[start+18]
+                    # Der Blinder ist ein zweites Einzelergebnis von Spieler 1.
                     for p in (a,b):
-                        if not p or not number(p['points']) or p['name'].casefold()=='blinder':continue
+                        if not p or not number(p['points']):continue
+                        if p['name'].casefold()=='blinder':
+                            if not a or a['name'].casefold()=='blinder':continue
+                            p={**p,'name':a['name']}
                         key=(raw.isoformat(),p['name'].casefold(),p['points'],tuple(p['throws']))
                         if key not in seen_singles:seen_singles.add(key);singles.append({'date':raw.isoformat(),**p})
                     if not a or not b or not number(total) or total<=0:continue
@@ -148,7 +152,7 @@ def clean_html(source,results,target):
  # Historie nur einmal in DATA; ALL_RACES enthält vollständige Rennhistorie.
  teams=[]; seen=set()
  for r in races:
-  if len(r)<10 or r[2]=='Blinder' or not r[1] or not r[2]:continue
+  if len(r)<10 or not r[1] or not r[2]:continue
   key=(r[0],tuple(sorted(r[1:3])),r[3]);
   if key in seen:continue
   seen.add(key)
