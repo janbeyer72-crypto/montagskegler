@@ -384,7 +384,9 @@ def check_recap_award_display(path):
         raise ValueError('Rückblick-Auszeichnungen: korrigierte HTML-Version fehlt. Bitte rueckblick/index.html ersetzen.')
 
 def main():
- a=download('DROPBOX_URL')
+ shared=os.environ.get('MONTAGSKEGLER_WORKBOOK')
+ a=Path(shared) if shared else download('DROPBOX_URL')
+ if not a.is_file():raise FileNotFoundError(a)
  try:
   names,days=season(a)
   season_html=Path('2027/index.html');race_html=Path('6tage/index.html');comparison_html=Path('vergleich/index.html')
@@ -407,5 +409,6 @@ def main():
   update_awards(awards_html,days)
   check_recap_award_display(recap_html)
   print('Spieltage:',len(days))
- finally:a.unlink(missing_ok=True)
+ finally:
+  if not shared:a.unlink(missing_ok=True)
 if __name__=='__main__':main()
