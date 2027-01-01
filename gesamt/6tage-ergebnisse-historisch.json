@@ -77,31 +77,6 @@
     {
       "date": "2026-03-16",
       "team": [
-        "Steve"
-      ],
-      "points": null,
-      "players": [
-        {
-          "name": "Steve",
-          "throws": [
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
-          ],
-          "throw_sum": 39,
-          "points": 141
-        }
-      ],
-      "source": "Jahresdatei 2026, 6tage",
-      "excel_row": 3,
-      "block": 2
-    },
-    {
-      "date": "2026-03-16",
-      "team": [
         "Jan",
         "Mike"
       ],
@@ -137,6 +112,31 @@
       "source": "Jahresdatei 2026, 6tage",
       "excel_row": 5,
       "block": 1
+    },
+    {
+      "date": "2026-03-16",
+      "team": [
+        "Steve"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Steve",
+          "throws": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "throw_sum": 39,
+          "points": 141
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 3,
+      "block": 2
     },
     {
       "date": "2026-03-30",
@@ -514,31 +514,6 @@
     {
       "date": "2026-10-19",
       "team": [
-        "Ecki"
-      ],
-      "points": null,
-      "players": [
-        {
-          "name": "Ecki",
-          "throws": [
-            7,
-            2,
-            6,
-            7,
-            9,
-            9
-          ],
-          "throw_sum": 40,
-          "points": 156
-        }
-      ],
-      "source": "Jahresdatei 2026, 6tage",
-      "excel_row": 16,
-      "block": 1
-    },
-    {
-      "date": "2026-10-19",
-      "team": [
         "Carsten"
       ],
       "points": null,
@@ -560,6 +535,31 @@
       "source": "Jahresdatei 2026, 6tage",
       "excel_row": 16,
       "block": 2
+    },
+    {
+      "date": "2026-10-19",
+      "team": [
+        "Ecki"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Ecki",
+          "throws": [
+            7,
+            2,
+            6,
+            7,
+            9,
+            9
+          ],
+          "throw_sum": 40,
+          "points": 156
+        }
+      ],
+      "source": "Jahresdatei 2026, 6tage",
+      "excel_row": 16,
+      "block": 1
     },
     {
       "date": "2026-11-23",
@@ -599,6 +599,29 @@
       "source": "Jahresdatei 2026, 6tage",
       "excel_row": 17,
       "block": 1
+    },
+    {
+      "date": "2026-12-28",
+      "team": [
+        "Ecki"
+      ],
+      "points": null,
+      "players": [
+        {
+          "name": "Ecki",
+          "throws": [
+            4,
+            6,
+            8,
+            6,
+            9,
+            7
+          ],
+          "throw_sum": 40,
+          "points": 151
+        }
+      ],
+      "source": "Rekorde 3.xlsx, Rennen 2026 (Einzelwertung)"
     },
     {
       "date": "2026-12-28",
