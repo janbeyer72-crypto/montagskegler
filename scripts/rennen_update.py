@@ -184,7 +184,22 @@ def main():
     Path(a.output).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
     Path(a.days_output).write_text(json.dumps(data['days'],ensure_ascii=False,indent=2),encoding='utf-8')
     Path(a.club300_output).write_text(json.dumps(detect_300(data),ensure_ascii=False,indent=2),encoding='utf-8')
-    if a.awards_source:update_awards_html(a.awards_source,a.awards_output,detect_300(data))
-    if a.html_source:update_html(a.html_source,a.html_output,data)
+    # Bei identischem Ein- und Ausgabepfad zuerst in eine temporaere Datei schreiben.
+    # Die Schutzpruefung in update_awards_html bleibt fuer direkte Testaufrufe erhalten.
+    def safe_update(fn, source, target, *args):
+        destination=Path(target)
+        if Path(source).resolve()!=destination.resolve():
+            return fn(source,target,*args)
+        import tempfile, os
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.html', prefix='.rennen-',
+                                     dir=destination.parent, delete=False) as tmp:
+            temporary=Path(tmp.name)
+        try:
+            fn(source,temporary,*args)
+            os.replace(temporary,destination)
+        finally:
+            temporary.unlink(missing_ok=True)
+    if a.awards_source:safe_update(update_awards_html,a.awards_source,a.awards_output,detect_300(data))
+    if a.html_source:safe_update(update_html,a.html_source,a.html_output,data)
     print('Mannschaften:',len(data['all_races']),'Einzelresultate:',len(data['individual']))
 if __name__=='__main__':main()
