@@ -105,14 +105,30 @@ def update_awards_html(source,target,qualifiers):
     match=re.search(r'const DATA=(\[.*?\]);const \$=',old,re.S)
     if not match:raise ValueError('Auszeichnungs-DATA nicht gefunden')
     rows=json.loads(match.group(1))
-    # Bestehende Auszeichnungen erhalten, auch wenn historische Quellen unvollstaendig sind.
-    seen={(x.get('year'),x.get('player'),x.get('title'),x.get('detail')) for x in rows}
+    # Identische Erfolge anhand der Leistung statt der Schreibweise erkennen.
+    def award_key(x):
+        if x.get('title') != '300er-Club':
+            return None
+        detail=str(x.get('detail',''))
+        points=re.search(r'(\d+(?:[.,]\d+)?)\s+Mannschaftspunkte',detail)
+        partner=re.search(r'\bmit\s+(.+?)\s+(?:am\s+|[·\u00b7]\s*)(\d{2}\.\d{2}\.\d{4})',detail)
+        if points and partner:
+            return (str(x.get('player','')).strip().casefold(),partner.group(2),float(points.group(1).replace(',','.')),partner.group(1).strip().casefold())
+        return ('unparsed',str(x.get('year')),str(x.get('player')),detail)
+    unique=[];seen=set()
+    for row in rows:
+        key=award_key(row)
+        if key is not None:
+            if key in seen:continue
+            seen.add(key)
+        unique.append(row)
+    rows=unique
     for q in qualifiers:
         a,b=q['players'];day=q['date'];points=q['points']
         for person,partner in ((a,b),(b,a)):
             award={'year':int(day[-4:]),'player':person,'title':'300er-Club',
                    'medal':'Gold','detail':f'{points:g} Mannschaftspunkte mit {partner} am {day}'}
-            key=(award['year'],award['player'],award['title'],award['detail'])
+            key=award_key(award)
             if key not in seen:rows.append(award);seen.add(key)
     payload=json.dumps(rows,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     updated=old[:match.start(1)]+payload+old[match.end(1):]
@@ -122,14 +138,43 @@ def update_awards_html(source,target,qualifiers):
     dest.write_text(updated,encoding='utf-8')
     return len(qualifiers)*2
 
-def update_html(source,target,races):
-    old=Path(source).read_text(encoding='utf-8')
-    payload=json.dumps(races,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    new,n=re.subn(r'const ALL_RACES=\[.*?\];',lambda m:'const ALL_RACES='+payload+';',old,count=1,flags=re.S)
-    if n!=1:raise ValueError('ALL_RACES fehlt; HTML nicht geschrieben')
-    dest=Path(target)
-    if Path(source).resolve()==dest.resolve():raise ValueError('Quell-HTML darf im Test nicht überschrieben werden')
-    dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(new,encoding='utf-8')
+def clean_html(source,results,target):
+ s=Path(source).read_text(encoding='utf-8'); d=results
+ m=re.search(r'const DATA=(\{.*?\});let mode=',s,re.S); assert m,'DATA fehlt'
+ data=json.loads(m.group(1)); races=[r for r in d['all_races'] if r[0]!='31.12.2026']
+ # Historie nur einmal in DATA; ALL_RACES enthält vollständige Rennhistorie.
+ teams=[]; seen=set()
+ for r in races:
+  if len(r)<10 or r[2]=='Blinder' or not r[1] or not r[2]:continue
+  key=(r[0],tuple(sorted(r[1:3])),r[3]);
+  if key in seen:continue
+  seen.add(key)
+  teams.append([r[1],len(r[4] or []),r[6],r[2],len(r[7] or []),r[9],r[3],r[0],' '.join(map(str,r[4] or [])),' '.join(map(str,r[7] or []))])
+ singles=[];seen=set()
+ for r in d['individual']:
+  date=r['date']; day=date[8:10]+'.'+date[5:7]+'.'+date[:4]
+  if day=='31.12.2026' or r['name']=='Blinder':continue
+  throws=r.get('throws') or []
+  key=(r['name'],day,r['points'],tuple(throws))
+  if key in seen:continue
+  seen.add(key)
+  singles.append([r['name'],r.get('sum'),r['points'],day,' '.join(map(str,throws)) if throws and all(x is not None for x in throws) else '–'])
+ best={}
+ for row in singles:
+  key=(row[0],row[3][-4:]);
+  if key not in best or row[2]>best[key][2]:best[key]=row
+ data.update(teams=sorted(teams,key=lambda x:-x[6]),individual=sorted(singles,key=lambda x:-x[2]),personal=sorted(best.values(),key=lambda x:-x[2]))
+ payload=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+ s=s[:m.start(1)]+payload(data)+s[m.end(1):]
+ s,n=re.subn(r'const ALL_RACES=\[.*?\];',lambda _: 'const ALL_RACES='+payload(races)+';',s,count=1,flags=re.S);assert n==1
+ # DATA ist jetzt die alleinige Ranglistenquelle. ALL_RACES dient nur den Tagesdetails.
+ s,n=re.subn(r'function update2027Records\(\)\{.*?\n\}\nfunction renderAllRaces', 'function update2027Records(){render();}\nfunction renderAllRaces',s,count=1,flags=re.S)
+ if n!=1 and 'function update2027Records(){render();}' not in s: raise ValueError('update2027Records fehlt')
+ Path(target).write_text(s,encoding='utf-8')
+ return len(teams),len(singles),len(best)
+
+def update_html(source,target,data):
+    return clean_html(source,data,target)
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('excel',nargs='+');p.add_argument('--output',default='rennen-test.json');p.add_argument('--html-source');p.add_argument('--html-output');p.add_argument('--days-output',default='6tage-daten-test.json');p.add_argument('--awards-source');p.add_argument('--awards-output');p.add_argument('--club300-output',default='club300-test.json');p.add_argument('--history',default='gesamt/6tage-ergebnisse-historisch.json');a=p.parse_args()
@@ -140,6 +185,6 @@ def main():
     Path(a.days_output).write_text(json.dumps(data['days'],ensure_ascii=False,indent=2),encoding='utf-8')
     Path(a.club300_output).write_text(json.dumps(detect_300(data),ensure_ascii=False,indent=2),encoding='utf-8')
     if a.awards_source:update_awards_html(a.awards_source,a.awards_output,detect_300(data))
-    if a.html_source:update_html(a.html_source,a.html_output,data['all_races'])
+    if a.html_source:update_html(a.html_source,a.html_output,data)
     print('Mannschaften:',len(data['all_races']),'Einzelresultate:',len(data['individual']))
 if __name__=='__main__':main()
