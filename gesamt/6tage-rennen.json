@@ -1,0 +1,1049 @@
+{
+  "all_races": [
+    [
+      "22.01.2018",
+      "Ecki",
+      "Jan",
+      302,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      null,
+      null,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      null,
+      null
+    ],
+    [
+      "16.02.2026",
+      "Mike",
+      "Ecki",
+      265,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      31,
+      99,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      46,
+      166
+    ],
+    [
+      "16.03.2026",
+      "Jan",
+      "Mike",
+      262,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      39,
+      138,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      33,
+      124
+    ],
+    [
+      "30.03.2026",
+      "Adriano",
+      "Mike",
+      279,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      41,
+      147,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      37,
+      132
+    ],
+    [
+      "06.04.2026",
+      "Micha",
+      "Fitze",
+      268,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      40,
+      140,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      40,
+      128
+    ],
+    [
+      "18.05.2026",
+      "Fitze",
+      "Adriano",
+      260,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      34,
+      120,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      44,
+      140
+    ],
+    [
+      "22.06.2026",
+      "Jan",
+      "Ecki",
+      260,
+      [
+        8,
+        3,
+        8,
+        4,
+        8,
+        8
+      ],
+      39,
+      142,
+      [
+        8,
+        8,
+        7,
+        2,
+        7,
+        5
+      ],
+      37,
+      118
+    ],
+    [
+      "29.06.2026",
+      "Mike",
+      "Adriano",
+      263,
+      [
+        5,
+        6,
+        4,
+        7,
+        5,
+        5
+      ],
+      32,
+      112,
+      [
+        8,
+        7,
+        7,
+        5,
+        8,
+        8
+      ],
+      43,
+      151
+    ],
+    [
+      "24.08.2026",
+      "Troster",
+      "Micha",
+      265,
+      [
+        3,
+        5,
+        6,
+        9,
+        6,
+        8
+      ],
+      37,
+      145,
+      [
+        8,
+        7,
+        3,
+        6,
+        7,
+        5
+      ],
+      36,
+      120
+    ],
+    [
+      "07.09.2026",
+      "Ecki",
+      "Jan",
+      277,
+      [
+        6,
+        8,
+        7,
+        9,
+        7,
+        5
+      ],
+      42,
+      144,
+      [
+        6,
+        7,
+        3,
+        4,
+        8,
+        8
+      ],
+      36,
+      133
+    ],
+    [
+      "23.11.2026",
+      "Fitze",
+      "Ecki",
+      280,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      39,
+      138,
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      39,
+      142
+    ],
+    [
+      "04.01.2027",
+      "Ecki",
+      "Fitze",
+      211,
+      [
+        4,
+        7,
+        6,
+        6,
+        8,
+        1
+      ],
+      32,
+      106,
+      [
+        5,
+        6,
+        7,
+        5,
+        7,
+        2
+      ],
+      32,
+      105
+    ],
+    [
+      "04.01.2027",
+      "Micha",
+      "Carsten",
+      216,
+      [
+        6,
+        7,
+        6,
+        8,
+        6,
+        3
+      ],
+      36,
+      118,
+      [
+        5,
+        8,
+        4,
+        7,
+        5,
+        2
+      ],
+      31,
+      98
+    ],
+    [
+      "04.01.2027",
+      "Mike",
+      "Blinder",
+      117,
+      [
+        4,
+        5,
+        3,
+        0,
+        2,
+        2
+      ],
+      16,
+      45,
+      [
+        5,
+        4,
+        4,
+        9,
+        1,
+        1
+      ],
+      24,
+      72
+    ],
+    [
+      "04.01.2027",
+      "Steve",
+      "Jan",
+      189,
+      [
+        4,
+        5,
+        3,
+        8,
+        4,
+        4
+      ],
+      28,
+      99,
+      [
+        3,
+        6,
+        2,
+        9,
+        3,
+        3
+      ],
+      26,
+      90
+    ]
+  ],
+  "individual": [
+    {
+      "date": "2026-02-16",
+      "name": "Ecki",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 46,
+      "points": 166
+    },
+    {
+      "date": "2026-02-16",
+      "name": "Mike",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 31,
+      "points": 99
+    },
+    {
+      "date": "2026-03-16",
+      "name": "Ecki",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 42,
+      "points": 151
+    },
+    {
+      "date": "2026-03-16",
+      "name": "Jan",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 39,
+      "points": 138
+    },
+    {
+      "date": "2026-03-16",
+      "name": "Mike",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 33,
+      "points": 124
+    },
+    {
+      "date": "2026-03-16",
+      "name": "Steve",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 39,
+      "points": 141
+    },
+    {
+      "date": "2026-03-30",
+      "name": "Adriano",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 41,
+      "points": 147
+    },
+    {
+      "date": "2026-03-30",
+      "name": "Mike",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 37,
+      "points": 132
+    },
+    {
+      "date": "2026-04-06",
+      "name": "Fitze",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 40,
+      "points": 128
+    },
+    {
+      "date": "2026-04-06",
+      "name": "Micha",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 40,
+      "points": 140
+    },
+    {
+      "date": "2026-04-27",
+      "name": "Jan",
+      "throws": [
+        9,
+        2,
+        8,
+        8,
+        7,
+        9
+      ],
+      "sum": 43,
+      "points": 158
+    },
+    {
+      "date": "2026-05-18",
+      "name": "Adriano",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 44,
+      "points": 140
+    },
+    {
+      "date": "2026-05-18",
+      "name": "Fitze",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 34,
+      "points": 120
+    },
+    {
+      "date": "2026-06-08",
+      "name": "Mike",
+      "throws": [
+        6,
+        6,
+        4,
+        7,
+        9,
+        9
+      ],
+      "sum": 41,
+      "points": 157
+    },
+    {
+      "date": "2026-06-22",
+      "name": "Ecki",
+      "throws": [
+        8,
+        8,
+        7,
+        2,
+        7,
+        5
+      ],
+      "sum": 37,
+      "points": 118
+    },
+    {
+      "date": "2026-06-22",
+      "name": "Jan",
+      "throws": [
+        8,
+        3,
+        8,
+        4,
+        8,
+        8
+      ],
+      "sum": 39,
+      "points": 142
+    },
+    {
+      "date": "2026-06-29",
+      "name": "Adriano",
+      "throws": [
+        8,
+        7,
+        7,
+        5,
+        8,
+        8
+      ],
+      "sum": 43,
+      "points": 151
+    },
+    {
+      "date": "2026-06-29",
+      "name": "Mike",
+      "throws": [
+        5,
+        6,
+        4,
+        7,
+        5,
+        5
+      ],
+      "sum": 32,
+      "points": 112
+    },
+    {
+      "date": "2026-08-24",
+      "name": "Micha",
+      "throws": [
+        8,
+        7,
+        3,
+        6,
+        7,
+        5
+      ],
+      "sum": 36,
+      "points": 120
+    },
+    {
+      "date": "2026-08-24",
+      "name": "Troster",
+      "throws": [
+        3,
+        5,
+        6,
+        9,
+        6,
+        8
+      ],
+      "sum": 37,
+      "points": 145
+    },
+    {
+      "date": "2026-09-07",
+      "name": "Ecki",
+      "throws": [
+        6,
+        8,
+        7,
+        9,
+        7,
+        5
+      ],
+      "sum": 42,
+      "points": 144
+    },
+    {
+      "date": "2026-09-07",
+      "name": "Jan",
+      "throws": [
+        6,
+        7,
+        3,
+        4,
+        8,
+        8
+      ],
+      "sum": 36,
+      "points": 133
+    },
+    {
+      "date": "2026-09-28",
+      "name": "Jan",
+      "throws": [
+        8,
+        5,
+        7,
+        9,
+        9,
+        6
+      ],
+      "sum": 44,
+      "points": 156
+    },
+    {
+      "date": "2026-10-12",
+      "name": "Micha",
+      "throws": [
+        5,
+        3,
+        7,
+        7,
+        8,
+        7
+      ],
+      "sum": 37,
+      "points": 142
+    },
+    {
+      "date": "2026-10-19",
+      "name": "Carsten",
+      "throws": [
+        5,
+        3,
+        8,
+        5,
+        4,
+        9
+      ],
+      "sum": 34,
+      "points": 129
+    },
+    {
+      "date": "2026-10-19",
+      "name": "Ecki",
+      "throws": [
+        7,
+        2,
+        6,
+        7,
+        9,
+        9
+      ],
+      "sum": 40,
+      "points": 156
+    },
+    {
+      "date": "2026-11-23",
+      "name": "Ecki",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 39,
+      "points": 142
+    },
+    {
+      "date": "2026-11-23",
+      "name": "Fitze",
+      "throws": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sum": 39,
+      "points": 138
+    },
+    {
+      "date": "2026-12-28",
+      "name": "Ecki",
+      "throws": [
+        4,
+        6,
+        8,
+        6,
+        9,
+        7
+      ],
+      "sum": 40,
+      "points": 151
+    },
+    {
+      "date": "2026-12-28",
+      "name": "Jan",
+      "throws": [
+        8,
+        7,
+        7,
+        5,
+        8,
+        9
+      ],
+      "sum": 44,
+      "points": 157
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Carsten",
+      "throws": [
+        5,
+        8,
+        4,
+        7,
+        5,
+        2
+      ],
+      "sum": 31,
+      "points": 98
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Ecki",
+      "throws": [
+        4,
+        7,
+        6,
+        6,
+        8,
+        1
+      ],
+      "sum": 32,
+      "points": 106
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Fitze",
+      "throws": [
+        5,
+        6,
+        7,
+        5,
+        7,
+        2
+      ],
+      "sum": 32,
+      "points": 105
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Jan",
+      "throws": [
+        3,
+        6,
+        2,
+        9,
+        3,
+        3
+      ],
+      "sum": 26,
+      "points": 90
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Micha",
+      "throws": [
+        6,
+        7,
+        6,
+        8,
+        6,
+        3
+      ],
+      "sum": 36,
+      "points": 118
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Mike",
+      "throws": [
+        4,
+        5,
+        3,
+        0,
+        2,
+        2
+      ],
+      "sum": 16,
+      "points": 45
+    },
+    {
+      "date": "2027-01-04",
+      "name": "Steve",
+      "throws": [
+        4,
+        5,
+        3,
+        8,
+        4,
+        4
+      ],
+      "sum": 28,
+      "points": 99
+    }
+  ],
+  "days": [
+    {
+      "datum": "2027-01-04",
+      "mannschaften": [
+        {
+          "nummer": 1,
+          "spieler": [
+            {
+              "name": "Ecki",
+              "wuerfe": [
+                4,
+                7,
+                6,
+                6,
+                8,
+                1
+              ],
+              "wurfsumme": 32,
+              "ergebnis": 106
+            },
+            {
+              "name": "Fitze",
+              "wuerfe": [
+                5,
+                6,
+                7,
+                5,
+                7,
+                2
+              ],
+              "wurfsumme": 32,
+              "ergebnis": 105
+            }
+          ],
+          "gesamt": 211
+        },
+        {
+          "nummer": 2,
+          "spieler": [
+            {
+              "name": "Micha",
+              "wuerfe": [
+                6,
+                7,
+                6,
+                8,
+                6,
+                3
+              ],
+              "wurfsumme": 36,
+              "ergebnis": 118
+            },
+            {
+              "name": "Carsten",
+              "wuerfe": [
+                5,
+                8,
+                4,
+                7,
+                5,
+                2
+              ],
+              "wurfsumme": 31,
+              "ergebnis": 98
+            }
+          ],
+          "gesamt": 216
+        },
+        {
+          "nummer": 3,
+          "spieler": [
+            {
+              "name": "Steve",
+              "wuerfe": [
+                4,
+                5,
+                3,
+                8,
+                4,
+                4
+              ],
+              "wurfsumme": 28,
+              "ergebnis": 99
+            },
+            {
+              "name": "Jan",
+              "wuerfe": [
+                3,
+                6,
+                2,
+                9,
+                3,
+                3
+              ],
+              "wurfsumme": 26,
+              "ergebnis": 90
+            }
+          ],
+          "gesamt": 189
+        },
+        {
+          "nummer": 4,
+          "spieler": [
+            {
+              "name": "Mike",
+              "wuerfe": [
+                4,
+                5,
+                3,
+                0,
+                2,
+                2
+              ],
+              "wurfsumme": 16,
+              "ergebnis": 45
+            },
+            {
+              "name": "Blinder",
+              "wuerfe": [
+                5,
+                4,
+                4,
+                9,
+                1,
+                1
+              ],
+              "wurfsumme": 24,
+              "ergebnis": 72
+            }
+          ],
+          "gesamt": 117
+        }
+      ]
+    }
+  ]
+}
