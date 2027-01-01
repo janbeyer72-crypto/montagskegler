@@ -20,49 +20,38 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install openpyxl==3.1.5
-      - name: Jahresdatei aus Dropbox auswerten
-        env:
-          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
-          ALLOW_FUTURE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test_future && 'true' || 'false' }}
-        run: python scripts/dropbox_update_2027.py
-      - name: Sechs Spielestatistiken aktualisieren
-        env:
-          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
-        run: |
-          python - <<'PY'
-          import importlib.util
-          spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update_2027.py')
-          mod=importlib.util.module_from_spec(spec)
-          spec.loader.exec_module(mod)
-          from pathlib import Path
-          import subprocess,sys
-          workbook=mod.download('DROPBOX_URL')
-          try:
-              subprocess.run([sys.executable,'scripts/build_spielestatistiken.py','--workbook',str(workbook),'--html','spielestatistiken/index.html'],check=True)
-          finally:
-              Path(workbook).unlink(missing_ok=True)
-          PY
-      - name: Rennmodul mit Historie und 300er-Club ausfuehren
+      - name: Jahresdatei einmal aus Dropbox laden
         env:
           DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
         run: |
           python - <<'PYCODE'
-          import importlib.util, subprocess, sys
+          import importlib.util,shutil
           from pathlib import Path
           spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update_2027.py')
           mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
-          workbook=mod.download('DROPBOX_URL')
+          temporary=mod.download('DROPBOX_URL')
           try:
-              subprocess.run([sys.executable,'scripts/rennen_update.py',str(workbook),
-                  '--history','gesamt/6tage-ergebnisse-historisch.json',
-                  '--html-source','6tage/index.html','--html-output','6tage/index.html',
-                  '--awards-source','auszeichnungen/index.html','--awards-output','auszeichnungen/index.html',
-                  '--output','gesamt/6tage-rennen.json',
-                  '--days-output','gesamt/6tage-spieltage.json',
-                  '--club300-output','gesamt/6tage-club300.json'],check=True)
+              Path('/tmp/montagskegler_2027.xlsx').parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(temporary,'/tmp/montagskegler_2027.xlsx')
           finally:
-              Path(workbook).unlink(missing_ok=True)
+              Path(temporary).unlink(missing_ok=True)
           PYCODE
+      - name: Jahresdatei aus Dropbox auswerten
+        env:
+          MONTAGSKEGLER_WORKBOOK: /tmp/montagskegler_2027.xlsx
+          ALLOW_FUTURE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test_future && 'true' || 'false' }}
+        run: python scripts/dropbox_update_2027.py
+      - name: Sechs Spielestatistiken aktualisieren
+        run: python scripts/build_spielestatistiken.py --workbook /tmp/montagskegler_2027.xlsx --html spielestatistiken/index.html
+      - name: Rennmodul mit Historie und 300er-Club ausfuehren
+        run: |
+          python scripts/rennen_update.py /tmp/montagskegler_2027.xlsx \
+            --history gesamt/6tage-ergebnisse-historisch.json \
+            --html-source 6tage/index.html --html-output 6tage/index.html \
+            --awards-source auszeichnungen/index.html --awards-output auszeichnungen/index.html \
+            --output gesamt/6tage-rennen.json \
+            --days-output gesamt/6tage-spieltage.json \
+            --club300-output gesamt/6tage-club300.json
       - name: Neue Medaillen im Spieltagsrueckblick aktualisieren
         run: python scripts/refresh_awards_hook.py --recap rueckblick/index.html --awards auszeichnungen/index.html
       - name: Gesamtjahresshow aktualisieren
