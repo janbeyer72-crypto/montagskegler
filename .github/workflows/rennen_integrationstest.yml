@@ -1,0 +1,41 @@
+name: Montagskegler Rennmodul - isolierter Integrationstest
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rennen-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl==3.1.5
+      - name: Rennmodul isoliert ausfuehren
+        env:
+          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
+        run: |
+          mkdir -p test_rennen
+          python - <<'PYCODE'
+          import importlib.util,subprocess,sys
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update_2027.py')
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          workbook=mod.download('DROPBOX_URL')
+          try:
+              subprocess.run([sys.executable,'scripts/rennen_update.py',str(workbook),
+                '--history','gesamt/6tage-ergebnisse-historisch.json',
+                '--output','test_rennen/rennen.json',
+                '--days-output','test_rennen/spieltag.json',
+                '--club300-output','test_rennen/club300.json',
+                '--html-source','6tage/index.html','--html-output','test_rennen/6tage.html',
+                '--awards-source','auszeichnungen/index.html','--awards-output','test_rennen/auszeichnungen.html'],check=True)
+          finally:
+              Path(workbook).unlink(missing_ok=True)
+          PYCODE
+      - name: Ergebnis als Artifact sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: rennen-integrationstest
+          path: test_rennen/
