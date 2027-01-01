@@ -1,0 +1,135 @@
+[
+  {
+    "datum": "2027-01-04",
+    "mannschaften": [
+      {
+        "nummer": 1,
+        "spieler": [
+          {
+            "name": "Ecki",
+            "wuerfe": [
+              4,
+              7,
+              6,
+              6,
+              8,
+              1
+            ],
+            "wurfsumme": 32,
+            "ergebnis": 106
+          },
+          {
+            "name": "Fitze",
+            "wuerfe": [
+              5,
+              6,
+              7,
+              5,
+              7,
+              2
+            ],
+            "wurfsumme": 32,
+            "ergebnis": 105
+          }
+        ],
+        "gesamt": 211
+      },
+      {
+        "nummer": 2,
+        "spieler": [
+          {
+            "name": "Micha",
+            "wuerfe": [
+              6,
+              7,
+              6,
+              8,
+              6,
+              3
+            ],
+            "wurfsumme": 36,
+            "ergebnis": 118
+          },
+          {
+            "name": "Carsten",
+            "wuerfe": [
+              5,
+              8,
+              4,
+              7,
+              5,
+              2
+            ],
+            "wurfsumme": 31,
+            "ergebnis": 98
+          }
+        ],
+        "gesamt": 216
+      },
+      {
+        "nummer": 3,
+        "spieler": [
+          {
+            "name": "Steve",
+            "wuerfe": [
+              4,
+              5,
+              3,
+              8,
+              4,
+              4
+            ],
+            "wurfsumme": 28,
+            "ergebnis": 99
+          },
+          {
+            "name": "Jan",
+            "wuerfe": [
+              3,
+              6,
+              2,
+              9,
+              3,
+              3
+            ],
+            "wurfsumme": 26,
+            "ergebnis": 90
+          }
+        ],
+        "gesamt": 189
+      },
+      {
+        "nummer": 4,
+        "spieler": [
+          {
+            "name": "Mike",
+            "wuerfe": [
+              4,
+              5,
+              3,
+              0,
+              2,
+              2
+            ],
+            "wurfsumme": 16,
+            "ergebnis": 45
+          },
+          {
+            "name": "Blinder",
+            "wuerfe": [
+              5,
+              4,
+              4,
+              9,
+              1,
+              1
+            ],
+            "wurfsumme": 24,
+            "ergebnis": 72
+          }
+        ],
+        "gesamt": 117
+      }
+    ]
+  }
+]
