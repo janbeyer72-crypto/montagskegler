@@ -33,8 +33,12 @@ def read_races(files):
                         return {'name':name.strip(),'throws':throws,'sum':row[offset+7] if number(row[offset+7]) else None,'points':row[offset+8] if number(row[offset+8]) else None}
                     a=player(start);b=player(start+9)
                     total=row[start+18]
+                    # Der Blinder ist ein zweites Einzelergebnis von Spieler 1.
                     for p in (a,b):
-                        if not p or not number(p['points']) or p['name'].casefold()=='blinder':continue
+                        if not p or not number(p['points']):continue
+                        if p['name'].casefold()=='blinder':
+                            if not a or a['name'].casefold()=='blinder':continue
+                            p={**p,'name':a['name']}
                         key=(raw.isoformat(),p['name'].casefold(),p['points'],tuple(p['throws']))
                         if key not in seen_singles:seen_singles.add(key);singles.append({'date':raw.isoformat(),**p})
                     if not a or not b or not number(total) or total<=0:continue
@@ -138,6 +142,9 @@ def update_awards_html(source,target,qualifiers):
     dest.write_text(updated,encoding='utf-8')
     return len(qualifiers)*2
 
+def format_throws(values):
+ return ' '.join(str(x) for x in values) if values and all(x is not None for x in values) else '–'
+
 def clean_html(source,results,target):
  s=Path(source).read_text(encoding='utf-8'); d=results
  m=re.search(r'const DATA=(\{.*?\});let mode=',s,re.S); assert m,'DATA fehlt'
@@ -145,11 +152,11 @@ def clean_html(source,results,target):
  # Historie nur einmal in DATA; ALL_RACES enthält vollständige Rennhistorie.
  teams=[]; seen=set()
  for r in races:
-  if len(r)<10 or r[2]=='Blinder' or not r[1] or not r[2]:continue
+  if len(r)<10 or not r[1] or not r[2]:continue
   key=(r[0],tuple(sorted(r[1:3])),r[3]);
   if key in seen:continue
   seen.add(key)
-  teams.append([r[1],len(r[4] or []),r[6],r[2],len(r[7] or []),r[9],r[3],r[0],' '.join(map(str,r[4] or [])),' '.join(map(str,r[7] or []))])
+  teams.append([r[1],len(r[4] or []),r[6],r[2],len(r[7] or []),r[9],r[3],r[0],format_throws(r[4]),format_throws(r[7])])
  singles=[];seen=set()
  for r in d['individual']:
   date=r['date']; day=date[8:10]+'.'+date[5:7]+'.'+date[:4]
@@ -184,7 +191,22 @@ def main():
     Path(a.output).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
     Path(a.days_output).write_text(json.dumps(data['days'],ensure_ascii=False,indent=2),encoding='utf-8')
     Path(a.club300_output).write_text(json.dumps(detect_300(data),ensure_ascii=False,indent=2),encoding='utf-8')
-    if a.awards_source:update_awards_html(a.awards_source,a.awards_output,detect_300(data))
-    if a.html_source:update_html(a.html_source,a.html_output,data)
+    # Bei identischem Ein- und Ausgabepfad zuerst in eine temporaere Datei schreiben.
+    # Die Schutzpruefung in update_awards_html bleibt fuer direkte Testaufrufe erhalten.
+    def safe_update(fn, source, target, *args):
+        destination=Path(target)
+        if Path(source).resolve()!=destination.resolve():
+            return fn(source,target,*args)
+        import tempfile, os
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.html', prefix='.rennen-',
+                                     dir=destination.parent, delete=False) as tmp:
+            temporary=Path(tmp.name)
+        try:
+            fn(source,temporary,*args)
+            os.replace(temporary,destination)
+        finally:
+            temporary.unlink(missing_ok=True)
+    if a.awards_source:safe_update(update_awards_html,a.awards_source,a.awards_output,detect_300(data))
+    if a.html_source:safe_update(update_html,a.html_source,a.html_output,data)
     print('Mannschaften:',len(data['all_races']),'Einzelresultate:',len(data['individual']))
 if __name__=='__main__':main()
