@@ -60,11 +60,13 @@ jobs:
           PYCODE
       - name: Neue Medaillen im Spieltagsrueckblick aktualisieren
         run: python scripts/refresh_awards_hook.py --recap rueckblick/index.html --awards auszeichnungen/index.html
+      - name: Gesamtjahresshow aktualisieren
+        run: python scripts/gesamtshow_update.py --html gesamt/index.html --recap rueckblick/index.html --games spiele/spiele-daten.json
       - name: Sechs Seiten aktualisieren
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add 2027/index.html 6tage/index.html vergleich/index.html entwicklung/index.html rueckblick/index.html auszeichnungen/index.html spiele/spiele-daten.json spielestatistiken/index.html
+          git add 2027/index.html 6tage/index.html vergleich/index.html entwicklung/index.html rueckblick/index.html auszeichnungen/index.html spiele/spiele-daten.json spielestatistiken/index.html gesamt/index.html
           if ! git diff --cached --quiet; then
             git commit -m "Montagskegler Statistiken aus Dropbox aktualisiert"
             git push
