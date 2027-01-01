@@ -9,7 +9,7 @@ def main():
  text=Path(a.recap).read_text(encoding='utf-8');m=re.search(r'const DAYS=(\[.*?\]);const \$=',text,re.S)
  if not m:raise ValueError('DAYS block missing in recap')
  days=sorted([d for d in json.loads(m.group(1)) if str(d.get('date','')).startswith(str(a.year)+'-') and d.get('players')],key=lambda d:d['date'])
- if not days:print('No played evenings in',a.year,'; keeping existing show');return
+ if not days:print('No played evenings in',a.year,'; rebuilding empty show')
  if len({d['date'] for d in days})!=len(days):raise ValueError('Duplicate dates')
  names=sorted({v['name'] for d in days for v in d['players']})
  races={};awards=[]
@@ -33,9 +33,10 @@ def main():
  records=json.loads(Path(a.games).read_text(encoding='utf-8'));winners=collections.defaultdict(collections.Counter)
  excluded={'Preise','6-Tage-Rennen','5 Volle 5 Räumer','5 Volle, 5 Räumer','Pin'}
  for r in records:
-  if str(r.get('year'))!=str(a.year) or r.get('game') in excluded:continue
+  if not days or str(r.get('year'))!=str(a.year) or r.get('game') in excluded:continue
   if r.get('fee')==0 and r.get('player'):winners[r['game']][r['player']]+=1
  for game,counts in sorted(winners.items()):awards.append({'title':'Spielauszeichnung · '+game,'rows':counts.most_common(3),'unit':'Siege'})
+ if not days:awards=[]
  payload=json.dumps({'year':a.year,'days':len(days),'races':races,'awards':awards},ensure_ascii=True).replace('</','<\\/')
  page='''<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Montagskegler Jahresshow</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#3c2d20,#111827 70%);font:clamp(16px,2vw,23px) system-ui;color:#fff}main{max-width:1450px;margin:auto;padding:18px}h1,h2{color:#ffdc87;text-align:center}header{text-align:center}.stage{border:2px solid #a68751;background:linear-gradient(145deg,#283348,#151d30);border-radius:22px;min-height:65vh;padding:25px;margin:20px auto}.controls{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}button,a.nav{background:#e4b75a;color:#261b0c;border:0;border-radius:12px;padding:13px 22px;font-weight:800;cursor:pointer;text-decoration:none}.race{display:flex;flex-direction:column;gap:7px}.row{display:grid;grid-template-columns:minmax(80px,180px) 1fr 75px;align-items:center;gap:10px;transition:transform .24s ease}.bar{height:26px;background:linear-gradient(90deg,#6688d4,#a7b8f5);border-radius:7px;transition:width .22s ease}.row:nth-child(1) .bar{background:linear-gradient(90deg,#a87619,#ffdf70)}.row:nth-child(2) .bar{background:linear-gradient(90deg,#77818e,#e2e6ef)}.row:nth-child(3) .bar{background:linear-gradient(90deg,#9a572b,#e8a878)}.podium{display:flex;justify-content:center;align-items:flex-end;gap:15px;flex-wrap:wrap}.card{flex:1;min-width:180px;max-width:320px;text-align:center;padding:30px 10px;border:2px solid #a68751;border-radius:17px;background:#26344c}.card:first-child{background:linear-gradient(145deg,#8b6420,#e6bd58);color:#211909}.card:nth-child(2){background:linear-gradient(145deg,#717d90,#d9dce4);color:#16202c}.card:nth-child(3){background:linear-gradient(145deg,#8e4f28,#d49b70);color:#26180e}.card strong{display:block;font-size:clamp(20px,3vw,38px)}.card b{font-size:clamp(23px,4vw,48px)}.muted{color:#d7c8b0;text-align:center}#status{text-align:center;margin:15px}@media(max-width:600px){.stage{padding:12px;min-height:62vh}.row{grid-template-columns:75px 1fr 45px;font-size:13px;gap:5px}.bar{height:20px}.card{min-width:100px;padding:13px 5px}}
