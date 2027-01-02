@@ -35,7 +35,11 @@ jobs:
             --club300-output gesamt/6tage-club300.json
           python scripts/refresh_awards_hook.py --recap rueckblick/index.html --awards auszeichnungen/index.html
           python scripts/gesamtshow_update.py --html gesamt/index.html --recap rueckblick/index.html --games spiele/spiele-daten.json
-          python scripts/jahresshow_update.py --year "$MONTAGSKEGLER_YEAR"
+          if [ "$MONTAGSKEGLER_YEAR" -ge 2027 ]; then
+            python scripts/jahresshow_update.py --year "$MONTAGSKEGLER_YEAR"
+          else
+            echo "Historische Jahresshow bleibt unveraendert: $MONTAGSKEGLER_YEAR"
+          fi
           python scripts/kegelergebnisse_update.py --input "$MONTAGSKEGLER_YEAR/index.html" --database gesamt/kegelergebnisse.json --write
           python scripts/jahresshow_auswahl_update.py
           echo 'Verarbeitung abgeschlossen. Aenderungen nur in /tmp, kein git push.'
