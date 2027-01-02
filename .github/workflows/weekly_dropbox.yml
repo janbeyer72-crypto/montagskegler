@@ -1,0 +1,79 @@
+name: Montagskegler - Woechentliche Aktualisierung
+on:
+  schedule:
+    - cron: '0 6 * * 2'
+  workflow_dispatch:
+    inputs:
+      test_future:
+        description: 'Zukuenftige Datensaetze fuer Test erlauben'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: montagskegler-weekly
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Abhaengigkeiten
+        run: pip install openpyxl requests
+      - name: Jahr und Excel-Datei vorbereiten
+        env:
+          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
+        run: |
+          python - <<'PYCODE'
+          import importlib.util,shutil,os
+          from datetime import date
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update.py')
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          year=date.today().year
+          os.environ['MONTAGSKEGLER_YEAR']=str(year)
+          p=mod.download('DROPBOX_URL')
+          try: shutil.copyfile(p,'/tmp/montagskegler_aktuell.xlsx')
+          finally: p.unlink(missing_ok=True)
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write(f'MONTAGSKEGLER_YEAR={year}\nMONTAGSKEGLER_WORKBOOK=/tmp/montagskegler_aktuell.xlsx\n')
+          PYCODE
+      - name: Jahresdaten aktualisieren
+        env:
+          ALLOW_FUTURE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test_future && 'true' || 'false' }}
+        run: python scripts/dropbox_update.py
+      - name: Spielestatistiken
+        run: python scripts/build_spielestatistiken.py --workbook /tmp/montagskegler_aktuell.xlsx --html spielestatistiken/index.html
+      - name: Rennmodul
+        run: |
+          python scripts/rennen_update.py /tmp/montagskegler_aktuell.xlsx \
+            --history gesamt/6tage-ergebnisse-historisch.json \
+            --html-source 6tage/index.html --html-output 6tage/index.html \
+            --awards-source auszeichnungen/index.html --awards-output auszeichnungen/index.html \
+            --output gesamt/6tage-rennen.json \
+            --days-output gesamt/6tage-spieltage.json \
+            --club300-output gesamt/6tage-club300.json
+      - name: Rueckblick-Medaillen
+        run: python scripts/refresh_awards_hook.py --recap rueckblick/index.html --awards auszeichnungen/index.html
+      - name: Gesamtjahresshow
+        run: python scripts/gesamtshow_update.py --html gesamt/index.html --recap rueckblick/index.html --games spiele/spiele-daten.json
+      - name: Jahresshow
+        run: python scripts/jahresshow_update.py --year "$MONTAGSKEGLER_YEAR"
+      - name: Ergebnisdatenbank
+        run: python scripts/kegelergebnisse_update.py --input "$MONTAGSKEGLER_YEAR/index.html" --database gesamt/kegelergebnisse.json --write
+      - name: Jahresauswahl
+        run: python scripts/jahresshow_auswahl_update.py
+      - name: Ergebnisse committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- gesamt/6tage-rennen.json gesamt/6tage-spieltage.json gesamt/6tage-club300.json 6tage/index.html vergleich/index.html entwicklung/index.html rueckblick/index.html auszeichnungen/index.html spiele/spiele-daten.json spielestatistiken/index.html gesamt/index.html gesamt/kegelergebnisse.json jahresshow/index.html
+          git add -- "$MONTAGSKEGLER_YEAR/index.html"
+          if test -f "jahresshow/$MONTAGSKEGLER_YEAR/index.html"; then git add -- "jahresshow/$MONTAGSKEGLER_YEAR/index.html"; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Montagskegler Statistiken aktualisiert"
+            git push
+          fi
