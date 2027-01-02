@@ -1,11 +1,6 @@
 name: Jahresunabhaengiger Import TEST
 on:
   workflow_dispatch:
-    inputs:
-      test_future:
-        description: 'Zukuenftige Excel-Daten erlauben'
-        type: boolean
-        default: false
 permissions:
   contents: read
 jobs:
@@ -16,29 +11,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Python-Abhaengigkeiten
+      - name: Abhaengigkeiten
         run: pip install openpyxl
-      - name: Skript auf Syntax pruefen
-        run: python -m py_compile scripts/dropbox_update.py
-      - name: Dropbox-Datei einmal laden
+      - name: Historische 2026-Ergebnisse ohne Schreibzugriff pruefen
         env:
-          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
+          MONTAGSKEGLER_YEAR: '2026'
         run: |
-          python - <<'PY'
-          import importlib.util,shutil
+          python - <<'PYCODE'
+          import importlib.util
+          from pathlib import Path
+          path=Path('tests/fixtures/Montagskegler Ergebnisse 2026.xlsx')
+          assert path.is_file(), 'Test-Excel fehlt'
           spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update.py')
-          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-          p=m.download('DROPBOX_URL')
-          try: shutil.copyfile(p,'/tmp/montagskegler_test.xlsx')
-          finally: p.unlink(missing_ok=True)
-          PY
-      - name: Auswertung nur in Arbeitskopie ausfuehren
-        env:
-          MONTAGSKEGLER_WORKBOOK: /tmp/montagskegler_test.xlsx
-          ALLOW_FUTURE_TEST: ${{ inputs.test_future && 'true' || 'false' }}
-        run: |
-          mkdir -p /tmp/montagskegler-test
-          cp -a . /tmp/montagskegler-test/
-          cd /tmp/montagskegler-test
-          python scripts/dropbox_update.py
-          echo 'Test erfolgreich. Es wurde nichts committed oder gepusht.'
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          names,days=mod.season(path)
+          assert len(names)==10, f'Spieler: {len(names)}'
+          assert len(days)==51, f'Erwartet 51 Kegelabende, erhalten {len(days)}'
+          assert all(d['date'].startswith('2026-') for d in days)
+          print('2026 erfolgreich eingelesen:',len(days),'Kegelabende,',len(names),'Spieler')
+          print('Zeitraum:',days[0]['date'],'bis',days[-1]['date'])
+          print('Keine Dateien geschrieben, kein Commit, kein Push.')
+          PYCODE
