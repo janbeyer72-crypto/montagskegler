@@ -11,6 +11,11 @@ GAMES=[('Hausnummer',1),('Ebbe&Flut',13),('Plus Minus Mal Geteilt',25),('Tag Ber
 def build(workbook,html):
     wb=openpyxl.load_workbook(workbook,read_only=True,data_only=True)
     try:
+        if 'Spielergebnisse' not in wb.sheetnames:
+            # Das Blatt 'Spiele' speichert Preise, keine sechs Spielpunktzahlen.
+            # Nicht als Punkte interpretieren und bestehende HTML-Daten bewahren.
+            print('HINWEIS: Blatt Spielergebnisse fehlt; bestehende Spielestatistik bleibt unveraendert.')
+            return
         ws=wb['Spielergebnisse']
         header=next(ws.iter_rows(min_row=1,max_row=1,max_col=72,values_only=True))
         records=[]
