@@ -12,23 +12,31 @@ jobs:
         with:
           python-version: '3.12'
       - name: Abhaengigkeiten
-        run: pip install openpyxl
-      - name: Historische 2026-Ergebnisse ohne Schreibzugriff pruefen
+        run: pip install openpyxl requests
+      - name: Vollstaendige Verarbeitung 2026 in Arbeitskopie
         env:
           MONTAGSKEGLER_YEAR: '2026'
+          ALLOW_FUTURE_TEST: 'false'
         run: |
-          python - <<'PYCODE'
-          import importlib.util
-          from pathlib import Path
-          path=Path('tests/fixtures/Montagskegler Ergebnisse 2026.xlsx')
-          assert path.is_file(), 'Test-Excel fehlt'
-          spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update.py')
-          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
-          names,days=mod.season(path)
-          assert len(names)==10, f'Spieler: {len(names)}'
-          assert len(days)==51, f'Erwartet 51 Kegelabende, erhalten {len(days)}'
-          assert all(d['date'].startswith('2026-') for d in days)
-          print('2026 erfolgreich eingelesen:',len(days),'Kegelabende,',len(names),'Spieler')
-          print('Zeitraum:',days[0]['date'],'bis',days[-1]['date'])
-          print('Keine Dateien geschrieben, kein Commit, kein Push.')
-          PYCODE
+          set -e
+          mkdir -p /tmp/montagskegler-integration
+          cp -a . /tmp/montagskegler-integration/
+          cd /tmp/montagskegler-integration
+          export MONTAGSKEGLER_WORKBOOK="$PWD/tests/fixtures/Montagskegler Ergebnisse 2026.xlsx"
+          test -f "$MONTAGSKEGLER_WORKBOOK"
+          python scripts/dropbox_update.py
+          python scripts/build_spielestatistiken.py --workbook "$MONTAGSKEGLER_WORKBOOK" --html spielestatistiken/index.html
+          python scripts/rennen_update.py "$MONTAGSKEGLER_WORKBOOK" \
+            --history gesamt/6tage-ergebnisse-historisch.json \
+            --html-source 6tage/index.html --html-output 6tage/index.html \
+            --awards-source auszeichnungen/index.html --awards-output auszeichnungen/index.html \
+            --output gesamt/6tage-rennen.json \
+            --days-output gesamt/6tage-spieltage.json \
+            --club300-output gesamt/6tage-club300.json
+          python scripts/refresh_awards_hook.py --recap rueckblick/index.html --awards auszeichnungen/index.html
+          python scripts/gesamtshow_update.py --html gesamt/index.html --recap rueckblick/index.html --games spiele/spiele-daten.json
+          python scripts/jahresshow_update.py --year "$MONTAGSKEGLER_YEAR"
+          python scripts/kegelergebnisse_update.py --input "$MONTAGSKEGLER_YEAR/index.html" --database gesamt/kegelergebnisse.json --write
+          python scripts/jahresshow_auswahl_update.py
+          echo 'Verarbeitung abgeschlossen. Aenderungen nur in /tmp, kein git push.'
+          git status --short
