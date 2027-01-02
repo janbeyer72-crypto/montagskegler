@@ -356,8 +356,16 @@ def update_games(workbook_path, days, target=Path('spiele/spiele-daten.json'), r
     old=json.loads(target.read_text(encoding='utf-8'))
     if not isinstance(old,list):raise ValueError('Spielhistorie ist keine Liste')
     historic=[dict(r,player=('Troster' if r.get('player')=='Sven' else r.get('player'))) for r in old if str(r.get('year'))!=str(active_year())]
-    if len(historic)<13165:
-        raise ValueError(f'Historien-Schutz: nur {len(historic)} statt mindestens 13165 Eintraege. Zuerst korrigierte spiele-daten.json hochladen!')
+    # Schutz auf die VOLLSTAENDIGE Eingabedatei anwenden, bevor das Zieljahr
+    # entfernt wird. Ein historisches Testjahr darf die Mindestzahl nicht
+    # kuenstlich unterschreiten.
+    if len(old)<13165:
+        raise ValueError(f'Historien-Schutz: Quelldatei enthaelt nur {len(old)} statt mindestens 13165 Eintraege')
+    expected_history=sum(str(r.get('year'))!=str(active_year()) for r in old)
+    if len(historic)!=expected_history:
+        raise ValueError('Historien-Schutz: fremde Jahresdaten fehlen')
+    if days and not flat:
+        raise ValueError('Historien-Schutz: keine neuen Spieleintraege; Zieljahr wird nicht geleert')
     # 2027 wird aus der vollstaendigen Excel-Datei neu aufgebaut; korrigierte Zeilen ersetzen alte.
     updated=historic+flat
     if len(updated)<len(historic):raise ValueError('Historienverlust verhindert')
