@@ -1,18 +1,44 @@
 name: Jahresunabhaengiger Import TEST
 on:
   workflow_dispatch:
+    inputs:
+      test_future:
+        description: 'Zukuenftige Excel-Daten erlauben'
+        type: boolean
+        default: false
+permissions:
+  contents: read
 jobs:
-  vorschau:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: pip install openpyxl==3.1.5
-      - name: Excel-Jahre pruefen und Vorschau erzeugen
-        run: python scripts/montagskegler_update.py --config jahresquellen.json --history spiele/spiele-daten.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jahresvorschau
-          path: vorschau/
+          python-version: '3.12'
+      - name: Python-Abhaengigkeiten
+        run: pip install openpyxl
+      - name: Skript auf Syntax pruefen
+        run: python -m py_compile scripts/dropbox_update.py
+      - name: Dropbox-Datei einmal laden
+        env:
+          DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
+        run: |
+          python - <<'PY'
+          import importlib.util,shutil
+          spec=importlib.util.spec_from_file_location('dropbox','scripts/dropbox_update.py')
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          p=m.download('DROPBOX_URL')
+          try: shutil.copyfile(p,'/tmp/montagskegler_test.xlsx')
+          finally: p.unlink(missing_ok=True)
+          PY
+      - name: Auswertung nur in Arbeitskopie ausfuehren
+        env:
+          MONTAGSKEGLER_WORKBOOK: /tmp/montagskegler_test.xlsx
+          ALLOW_FUTURE_TEST: ${{ inputs.test_future && 'true' || 'false' }}
+        run: |
+          mkdir -p /tmp/montagskegler-test
+          cp -a . /tmp/montagskegler-test/
+          cd /tmp/montagskegler-test
+          python scripts/dropbox_update.py
+          echo 'Test erfolgreich. Es wurde nichts committed oder gepusht.'
